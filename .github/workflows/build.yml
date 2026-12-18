@@ -103,7 +103,7 @@ jobs:
           gh release upload "$STAGE" emu-nes.zip --repo "${{ github.repository }}" --clobber
 
   snes9x:
-    name: Snes9x
+    name: Snes9x (frontend Qt, MSYS2 CLANG64)
     needs: prepare
     runs-on: windows-2022
     continue-on-error: true
@@ -114,17 +114,21 @@ jobs:
           sparse-checkout: |
             emulators/snes9x
             scripts
-      - uses: microsoft/setup-msbuild@v2
-      - name: Traer submódulos (los ZIP de GitHub no los incluyen)
-        shell: bash
-        run: bash scripts/ci/fetch-submodules.sh https://github.com/snes9xgit/snes9x emulators/snes9x
-      - name: Compilar (MSBuild)
-        shell: pwsh
-        working-directory: emulators/snes9x
-        run: msbuild win32/snes9xw.sln -t:build "-p:Configuration=Release Unicode" -p:Platform=x64 -p:PlatformToolset=v143 -p:WindowsTargetPlatformVersion=10.0 -m
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: CLANG64
+          update: true
+          install: >-
+            mingw-w64-clang-x86_64-toolchain mingw-w64-clang-x86_64-cmake mingw-w64-clang-x86_64-ninja
+            mingw-w64-clang-x86_64-pkgconf mingw-w64-clang-x86_64-zlib mingw-w64-clang-x86_64-libpng git
+      - name: Compilar (CMake del frontend Qt)
+        shell: msys2 {0}
+        run: |
+          cmake -S emulators/snes9x/qt -B build/snes9x -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/snes9x
       - name: Recoger resultado
-        shell: bash
-        run: bash scripts/ci/collect.sh snes9x "snes9x-x64.exe" emulators/snes9x/win32
+        shell: msys2 {0}
+        run: bash scripts/ci/collect.sh snes9x "snes9x-qt.exe" build/snes9x
       - name: Subir al release temporal
         shell: bash
         env:
@@ -167,7 +171,7 @@ jobs:
   dolphin:
     name: Dolphin
     needs: prepare
-    runs-on: windows-2022
+    runs-on: windows-2025-vs2026
     continue-on-error: true
     timeout-minutes: 240
     steps:
@@ -179,10 +183,10 @@ jobs:
       - name: Traer submódulos (los ZIP de GitHub no los incluyen)
         shell: bash
         run: bash scripts/ci/fetch-submodules.sh https://github.com/dolphin-emu/dolphin emulators/dolphin
-      - name: Compilar (CMake + Qt de Externals)
+      - name: Compilar (CMake + Qt de Externals; Dolphin exige Visual Studio 2026)
         shell: bash
         run: |
-          cmake -S emulators/dolphin -B build/dolphin -G "Visual Studio 17 2022" -A x64 -DENABLE_TESTS=OFF
+          cmake -S emulators/dolphin -B build/dolphin -G "Visual Studio 18 2026" -A x64 -DENABLE_TESTS=OFF
           cmake --build build/dolphin --config Release --parallel
       - name: Recoger resultado
         shell: bash
@@ -307,8 +311,12 @@ jobs:
           VCPKG_BINARY_SOURCES: clear;files,${{ github.workspace }}/vcpkg_cache,readwrite
         run: |
           mkdir -p build && cd build
-          cmake .. -DCMAKE_BUILD_TYPE=release -DVCPKG_INSTALL_OPTIONS="--clean-after-build" \
-            "-DCMAKE_EXE_LINKER_FLAGS_RELEASE=/INCREMENTAL:NO /PDBALTPATH:Cemu.pdb"
+          # vcpkg descarga muchas fuentes de GitHub; se reintenta si la red del runner falla
+          for i in 1 2 3 4; do
+            cmake .. -DCMAKE_BUILD_TYPE=release -DVCPKG_INSTALL_OPTIONS="--clean-after-build" \
+              "-DCMAKE_EXE_LINKER_FLAGS_RELEASE=/INCREMENTAL:NO /PDBALTPATH:Cemu.pdb" && break
+            [ $i = 4 ] && exit 1; sleep 30
+          done
           cmake --build . --config release --parallel
           mv ../bin/Cemu_release.exe ../bin/Cemu.exe
       - name: Recoger resultado
@@ -342,7 +350,8 @@ jobs:
       - name: Vulkan SDK (script del propio Eden)
         shell: bash
         run: |
-          sh emulators/eden/tools/windows/install-vulkan-sdk.sh
+          sh emulators/eden/tools/windows/install-vulkan-sdk.sh || true
+          test -d C:/VulkanSDK/1.4.341.1
           echo "VULKAN_SDK=C:/VulkanSDK/1.4.341.1" >> "$GITHUB_ENV"
           echo "C:/VulkanSDK/1.4.341.1/Bin" >> "$GITHUB_PATH"
       - name: Compilar (CMake + Ninja + clang-cl)

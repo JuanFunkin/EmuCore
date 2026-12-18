@@ -60,8 +60,8 @@ EMULATORS: dict[str, Emulator] = {e.id: e for e in (
         notes="Emulador NES en C puro (SDL). Sin mods ni texturas.",
     ),
     Emulator(
-        "snes9x", "Snes9x", ("snes9x", "snes9x-gtk", "snes9x.exe", "snes9x-x64.exe"),
-        settings=(FULLSCREEN("-fullscreen"), EXTRA),
+        "snes9x", "Snes9x", ("snes9x-qt", "snes9x-qt.exe", "snes9x", "snes9x-gtk", "snes9x.exe", "snes9x-x64.exe"),
+        settings=(EXTRA,),
         notes="Los trucos (cheats) se administran desde el propio Snes9x.",
     ),
     Emulator(
