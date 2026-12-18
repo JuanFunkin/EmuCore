@@ -74,21 +74,21 @@ def test_graphic_packs_roundtrip(tmp_path):
     d = tmp_path / "portable"
     rules = d / "graphicPacks/downloadedGraphicPacks/BotW/Resolution/rules.txt"
     rules.parent.mkdir(parents=True)
-    rules.write_text('[Definition]\ntitleIds = 00050000101c9300\nname = "Resolución"\npath = "BotW/Resolution"\n')
+    rules.write_text(encoding="utf-8", data='[Definition]\ntitleIds = 00050000101c9300\nname = "Resolución"\npath = "BotW/Resolution"\n')
     (p,) = cemu_packs.scan(d)
     assert p.name == "Resolución" and not p.enabled
     cemu_packs.set_enabled(d, p.rel, True)
     assert cemu_packs.scan(d)[0].enabled
     cemu_packs.set_enabled(d, p.rel, False)
     assert not cemu_packs.scan(d)[0].enabled
-    assert 'disabled="true"' in (d / "settings.xml").read_text()
+    assert 'disabled="true"' in (d / "settings.xml").read_text(encoding="utf-8")
 
 
 def test_settings_xml_preserved(tmp_path):
     d = tmp_path
-    (d / "settings.xml").write_text("<content><language>0</language></content>")
+    (d / "settings.xml").write_text("<content><language>0</language></content>", encoding="utf-8")
     cemu_packs.set_enabled(d, "graphicPacks/x/rules.txt", True)
-    assert "<language>0</language>" in (d / "settings.xml").read_text()
+    assert "<language>0</language>" in (d / "settings.xml").read_text(encoding="utf-8")
 
 
 def test_mods_paths_and_safety(tmp_path):

@@ -98,7 +98,7 @@ jobs:
         shell: bash
         run: bash scripts/ci/fetch-submodules.sh https://github.com/snes9xgit/snes9x emulators/snes9x
       - name: Compilar (MSBuild)
-        shell: bash
+        shell: pwsh
         working-directory: emulators/snes9x
         run: msbuild win32/snes9xw.sln -t:build "-p:Configuration=Release Unicode" -p:Platform=x64 -m
       - name: Recoger resultado
@@ -126,7 +126,7 @@ jobs:
         shell: bash
         run: bash scripts/ci/fetch-submodules.sh https://github.com/project64/project64 emulators/project64
       - name: Compilar (MSBuild)
-        shell: bash
+        shell: pwsh
         working-directory: emulators/project64
         run: msbuild Project64.sln -p:Configuration=Release -p:Platform=x64 -p:PlatformToolset=v143 -m
       - name: Recoger resultado

@@ -12,7 +12,9 @@ git -C "$tmp/up" config -f .gitmodules --get-regexp '^submodule\..*\.path$' | aw
 while read -r p; do
   [ -d "$tmp/up/$p" ] || continue
   mkdir -p "$dir/$p"
-  (cd "$tmp/up/$p" && tar --exclude=.git -cf - .) | tar -C "$dir/$p" -xf -
+  # En Windows tar no puede crear symlinks (solo afecta a marcos de macOS y READMEs): se ignoran.
+  (cd "$tmp/up/$p" && tar --exclude=.git -cf - .) | tar -C "$dir/$p" -xf - 2>/dev/null || true
+  [ -n "$(ls -A "$dir/$p")" ] || { echo "::error::Submódulo vacío: $p"; exit 1; }
   echo "submódulo: $p"
 done
 rm -rf "$tmp"
