@@ -48,7 +48,22 @@ PYTHONPATH=. python -m emucore        # ejecutar
 PYTHONPATH=. python -m pytest -q      # pruebas
 ```
 
-CI: `.github/workflows/launcher.yml` ejecuta las pruebas y empaqueta el launcher (Windows y Linux).
+## Compilación y paquete único
+
+`.github/workflows/build.yml` es el único workflow: compila el launcher (un solo `EmuCore.exe`) y
+cada emulador a su manera (MSBuild, CMake, vcpkg…) en trabajos paralelos, y el trabajo final los junta en
+**`EmuCore-Windows-x64.zip`**:
+
+```
+EmuCore.exe            <- interfaz unificada
+emulators/<id>/...     <- cada emulador, separado pero dentro del mismo paquete
+licenses/  BUILD-REPORT.txt
+```
+
+Si un emulador falla al compilar, el ZIP se genera igual y `BUILD-REPORT.txt` lo marca como `FALTA`.
+Los ZIP de GitHub no traen submódulos, así que el CI los descarga del repositorio original
+(`scripts/ci/fetch-submodules.sh`). Para publicar un release: crea un tag `vX.Y.Z`.
+Yuzu se mantiene solo como código fuente (su repositorio original fue retirado); Switch usa Eden.
 
 ## Licencias y juegos
 
