@@ -114,6 +114,9 @@ jobs:
           sparse-checkout: |
             emulators/snes9x
             scripts
+      - name: Traer submódulos (los ZIP de GitHub no los incluyen)
+        shell: bash
+        run: bash scripts/ci/fetch-submodules.sh https://github.com/snes9xgit/snes9x emulators/snes9x
       - uses: msys2/setup-msys2@v2
         with:
           msystem: CLANG64
@@ -128,7 +131,7 @@ jobs:
           cmake --build build/snes9x
       - name: Recoger resultado
         shell: msys2 {0}
-        run: bash scripts/ci/collect.sh snes9x "snes9x-qt.exe" build/snes9x
+        run: bash scripts/ci/collect-msys2.sh snes9x "snes9x-qt.exe" build/snes9x
       - name: Subir al release temporal
         shell: bash
         env:
@@ -331,7 +334,7 @@ jobs:
           gh release upload "$STAGE" emu-cemu.zip --repo "${{ github.repository }}" --clobber
 
   eden:
-    name: Eden (Switch, mejor esfuerzo)
+    name: Eden (Switch, MSYS2 UCRT64, mejor esfuerzo)
     needs: prepare
     runs-on: windows-2022
     continue-on-error: true
@@ -342,28 +345,29 @@ jobs:
           sparse-checkout: |
             emulators/eden
             scripts
-      - uses: ilammy/msvc-dev-cmd@v1
-      - uses: jwlawson/actions-setup-cmake@v2
+      - uses: msys2/setup-msys2@v2
         with:
-          cmake-version: "3.31.x"
-      - uses: seanmiddleditch/gha-setup-ninja@v5
-      - name: Vulkan SDK (script del propio Eden)
-        shell: bash
-        run: |
-          sh emulators/eden/tools/windows/install-vulkan-sdk.sh || true
-          test -d C:/VulkanSDK/1.4.341.1
-          echo "VULKAN_SDK=C:/VulkanSDK/1.4.341.1" >> "$GITHUB_ENV"
-          echo "C:/VulkanSDK/1.4.341.1/Bin" >> "$GITHUB_PATH"
-      - name: Compilar (CMake + Ninja + clang-cl)
-        shell: bash
+          msystem: UCRT64
+          update: true
+          install: >-
+            git make autoconf libtool automake-wrapper jq patch
+            mingw-w64-ucrt-x86_64-toolchain mingw-w64-ucrt-x86_64-clang mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-python-pip mingw-w64-ucrt-x86_64-openssl
+            mingw-w64-ucrt-x86_64-qt6-base mingw-w64-ucrt-x86_64-qt6-charts mingw-w64-ucrt-x86_64-qt6-tools
+            mingw-w64-ucrt-x86_64-qt6-translations mingw-w64-ucrt-x86_64-qt6-svg
+            mingw-w64-ucrt-x86_64-vulkan-memory-allocator mingw-w64-ucrt-x86_64-vulkan-devel
+            mingw-w64-ucrt-x86_64-glslang mingw-w64-ucrt-x86_64-boost mingw-w64-ucrt-x86_64-lz4
+            mingw-w64-ucrt-x86_64-zlib mingw-w64-ucrt-x86_64-zstd mingw-w64-ucrt-x86_64-enet
+            mingw-w64-ucrt-x86_64-opus mingw-w64-ucrt-x86_64-libusb mingw-w64-ucrt-x86_64-SDL3
+      - name: Compilar (CMake + Ninja)
+        shell: msys2 {0}
         run: |
           cmake -S emulators/eden -B build/eden -G Ninja -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl \
-            -DYUZU_TESTS=OFF -DYUZU_USE_BUNDLED_QT=ON -DENABLE_UPDATE_CHECKER=OFF
+            -DYUZU_TESTS=OFF -DYUZU_USE_BUNDLED_QT=OFF -DENABLE_UPDATE_CHECKER=OFF
           cmake --build build/eden --parallel
       - name: Recoger resultado
-        shell: bash
-        run: bash scripts/ci/collect.sh eden "eden.exe" build/eden
+        shell: msys2 {0}
+        run: bash scripts/ci/collect-msys2.sh eden "eden.exe" build/eden
       - name: Subir al release temporal
         shell: bash
         env:
