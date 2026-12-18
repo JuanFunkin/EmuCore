@@ -17,9 +17,25 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  STAGE: ci-${{ github.run_id }}
+
 jobs:
+  prepare:
+    name: Preparar release temporal
+    runs-on: ubuntu-latest
+    steps:
+      # Los artefactos de Actions cuentan contra la cuota de almacenamiento de la cuenta (500 MB en
+      # el plan gratuito) y los emuladores pesan mucho. Los assets de un release no cuentan:
+      # cada trabajo sube su resultado a un release temporal y el paquete final los recoge.
+      - name: Crear release temporal
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$STAGE" --repo "${{ github.repository }}" --target "${{ github.sha }}" --prerelease --title "$STAGE" --notes "Temporal de CI; se borra al terminar."
+
   launcher:
     name: Launcher (EmuCore.exe)
+    needs: prepare
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
@@ -49,13 +65,15 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: ./dist/EmuCore.exe --selftest; echo "exit=$?"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: launcher
-          path: launcher/dist/EmuCore.exe
+      - name: Subir al release temporal
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$STAGE" launcher/dist/EmuCore.exe --repo "${{ github.repository }}" --clobber
 
   nes:
     name: NES
+    needs: prepare
     runs-on: windows-2022
     continue-on-error: true
     timeout-minutes: 240
@@ -76,14 +94,17 @@ jobs:
       - name: Recoger resultado
         shell: bash
         run: bash scripts/ci/collect.sh nes "nes.exe" build/nes
-      - uses: actions/upload-artifact@v4
-        with:
-          name: emu-nes
-          path: out/emulators
-          if-no-files-found: error
+      - name: Subir al release temporal
+        shell: bash
+        env:
+          GH_TOKEN: ${ github.token }
+        run: |
+          (cd out && 7z a -tzip -mx=3 -bso0 -bsp0 "../emu-nes.zip" emulators)
+          gh release upload "$STAGE" emu-nes.zip --repo "${ github.repository }" --clobber
 
   snes9x:
     name: Snes9x
+    needs: prepare
     runs-on: windows-2022
     continue-on-error: true
     timeout-minutes: 240
@@ -98,20 +119,23 @@ jobs:
         shell: bash
         run: bash scripts/ci/fetch-submodules.sh https://github.com/snes9xgit/snes9x emulators/snes9x
       - name: Compilar (MSBuild)
-        shell: pwsh
+        shell: bash
         working-directory: emulators/snes9x
-        run: msbuild win32/snes9xw.sln -t:build "-p:Configuration=Release Unicode" -p:Platform=x64 -m
+        run: msbuild win32/snes9xw.sln -t:build "-p:Configuration=Release Unicode" -p:Platform=x64 -p:PlatformToolset=v143 -p:WindowsTargetPlatformVersion=10.0 -m
       - name: Recoger resultado
         shell: bash
         run: bash scripts/ci/collect.sh snes9x "snes9x-x64.exe" emulators/snes9x/win32
-      - uses: actions/upload-artifact@v4
-        with:
-          name: emu-snes9x
-          path: out/emulators
-          if-no-files-found: error
+      - name: Subir al release temporal
+        shell: bash
+        env:
+          GH_TOKEN: ${ github.token }
+        run: |
+          (cd out && 7z a -tzip -mx=3 -bso0 -bsp0 "../emu-snes9x.zip" emulators)
+          gh release upload "$STAGE" emu-snes9x.zip --repo "${ github.repository }" --clobber
 
   project64:
     name: Project64
+    needs: prepare
     runs-on: windows-2022
     continue-on-error: true
     timeout-minutes: 240
@@ -126,20 +150,23 @@ jobs:
         shell: bash
         run: bash scripts/ci/fetch-submodules.sh https://github.com/project64/project64 emulators/project64
       - name: Compilar (MSBuild)
-        shell: pwsh
+        shell: bash
         working-directory: emulators/project64
-        run: msbuild Project64.sln -p:Configuration=Release -p:Platform=x64 -p:PlatformToolset=v143 -m
+        run: msbuild Project64.sln -p:Configuration=Release -p:Platform=x64 -p:PlatformToolset=v143 -p:WindowsTargetPlatformVersion=10.0 -m
       - name: Recoger resultado
         shell: bash
         run: bash scripts/ci/collect.sh project64 "Project64.exe" emulators/project64/Bin
-      - uses: actions/upload-artifact@v4
-        with:
-          name: emu-project64
-          path: out/emulators
-          if-no-files-found: error
+      - name: Subir al release temporal
+        shell: bash
+        env:
+          GH_TOKEN: ${ github.token }
+        run: |
+          (cd out && 7z a -tzip -mx=3 -bso0 -bsp0 "../emu-project64.zip" emulators)
+          gh release upload "$STAGE" emu-project64.zip --repo "${ github.repository }" --clobber
 
   dolphin:
     name: Dolphin
+    needs: prepare
     runs-on: windows-2022
     continue-on-error: true
     timeout-minutes: 240
@@ -160,14 +187,17 @@ jobs:
       - name: Recoger resultado
         shell: bash
         run: bash scripts/ci/collect.sh dolphin "Dolphin.exe" build/dolphin
-      - uses: actions/upload-artifact@v4
-        with:
-          name: emu-dolphin
-          path: out/emulators
-          if-no-files-found: error
+      - name: Subir al release temporal
+        shell: bash
+        env:
+          GH_TOKEN: ${ github.token }
+        run: |
+          (cd out && 7z a -tzip -mx=3 -bso0 -bsp0 "../emu-dolphin.zip" emulators)
+          gh release upload "$STAGE" emu-dolphin.zip --repo "${ github.repository }" --clobber
 
   melonds:
     name: melonDS
+    needs: prepare
     runs-on: windows-2022
     continue-on-error: true
     timeout-minutes: 240
@@ -195,14 +225,17 @@ jobs:
       - name: Recoger resultado
         shell: bash
         run: bash scripts/ci/collect.sh melonds "melonDS.exe" emulators/melonds/build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: emu-melonds
-          path: out/emulators
-          if-no-files-found: error
+      - name: Subir al release temporal
+        shell: bash
+        env:
+          GH_TOKEN: ${ github.token }
+        run: |
+          (cd out && 7z a -tzip -mx=3 -bso0 -bsp0 "../emu-melonds.zip" emulators)
+          gh release upload "$STAGE" emu-melonds.zip --repo "${ github.repository }" --clobber
 
   citra:
     name: Citra (weihuoya, mejor esfuerzo)
+    needs: prepare
     runs-on: windows-2022
     continue-on-error: true
     timeout-minutes: 240
@@ -225,14 +258,17 @@ jobs:
       - name: Recoger resultado
         shell: bash
         run: bash scripts/ci/collect.sh citra "citra-qt.exe" build/citra
-      - uses: actions/upload-artifact@v4
-        with:
-          name: emu-citra
-          path: out/emulators
-          if-no-files-found: error
+      - name: Subir al release temporal
+        shell: bash
+        env:
+          GH_TOKEN: ${ github.token }
+        run: |
+          (cd out && 7z a -tzip -mx=3 -bso0 -bsp0 "../emu-citra.zip" emulators)
+          gh release upload "$STAGE" emu-citra.zip --repo "${ github.repository }" --clobber
 
   cemu:
     name: Cemu
+    needs: prepare
     runs-on: windows-2022
     continue-on-error: true
     timeout-minutes: 300
@@ -250,6 +286,15 @@ jobs:
       - name: Traer submódulos (los ZIP de GitHub no los incluyen)
         shell: bash
         run: bash scripts/ci/fetch-submodules.sh https://github.com/cemu-project/Cemu emulators/cemu
+      - name: vcpkg como repositorio git real (necesita su historial para el baseline)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh api repos/cemu-project/Cemu/contents/dependencies/vcpkg --jq .sha)
+          rm -rf emulators/cemu/dependencies/vcpkg
+          git clone --filter=blob:none https://github.com/microsoft/vcpkg emulators/cemu/dependencies/vcpkg
+          git -C emulators/cemu/dependencies/vcpkg checkout "$sha"
       - name: Bootstrap vcpkg
         shell: bash
         working-directory: emulators/cemu
@@ -269,14 +314,17 @@ jobs:
       - name: Recoger resultado
         shell: bash
         run: bash scripts/ci/collect.sh cemu "Cemu.exe" emulators/cemu/bin
-      - uses: actions/upload-artifact@v4
-        with:
-          name: emu-cemu
-          path: out/emulators
-          if-no-files-found: error
+      - name: Subir al release temporal
+        shell: bash
+        env:
+          GH_TOKEN: ${ github.token }
+        run: |
+          (cd out && 7z a -tzip -mx=3 -bso0 -bsp0 "../emu-cemu.zip" emulators)
+          gh release upload "$STAGE" emu-cemu.zip --repo "${ github.repository }" --clobber
 
   eden:
     name: Eden (Switch, mejor esfuerzo)
+    needs: prepare
     runs-on: windows-2022
     continue-on-error: true
     timeout-minutes: 300
@@ -291,11 +339,12 @@ jobs:
         with:
           cmake-version: "3.31.x"
       - uses: seanmiddleditch/gha-setup-ninja@v5
-      - uses: humbletim/setup-vulkan-sdk@v1.2.1
+      - uses: jakoch/install-vulkan-sdk-action@v1
         with:
-          vulkan-query-version: 1.3.296.0
-          vulkan-components: Vulkan-Headers, Vulkan-Loader
-          vulkan-use-cache: true
+          vulkan_version: 1.3.296.0
+          install_runtime: true
+          cache: true
+          stripdown: true
       - name: Compilar (CMake + Ninja + clang-cl)
         shell: bash
         run: |
@@ -306,17 +355,21 @@ jobs:
       - name: Recoger resultado
         shell: bash
         run: bash scripts/ci/collect.sh eden "eden.exe" build/eden
-      - uses: actions/upload-artifact@v4
-        with:
-          name: emu-eden
-          path: out/emulators
-          if-no-files-found: error
+      - name: Subir al release temporal
+        shell: bash
+        env:
+          GH_TOKEN: ${ github.token }
+        run: |
+          (cd out && 7z a -tzip -mx=3 -bso0 -bsp0 "../emu-eden.zip" emulators)
+          gh release upload "$STAGE" emu-eden.zip --repo "${ github.repository }" --clobber
 
   package:
     name: Empaquetar EmuCore.zip
     needs: [launcher, nes, snes9x, project64, dolphin, melonds, citra, cemu, eden]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -326,35 +379,41 @@ jobs:
             /emulators/*/COPYING*
             /emulators/*/license*
           sparse-checkout-cone-mode: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: launcher
-          path: stage
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: emu-*
-          path: stage/emulators
-          merge-multiple: true
+      - name: Descargar resultados del release temporal
+        run: |
+          mkdir -p dl stage/emulators stage/licenses
+          gh release download "$STAGE" --repo "${{ github.repository }}" --dir dl || true
+          ls -la dl
       - name: Armar el paquete
         run: |
-          cd stage
-          mkdir -p emulators licenses
+          cp dl/EmuCore.exe stage/ || { echo "::error::Falta EmuCore.exe"; exit 1; }
           for e in nes snes9x project64 dolphin melonds citra cemu eden; do
-            if [ -d "emulators/$e" ]; then echo "OK      $e" >> BUILD-REPORT.txt; else echo "FALTA   $e (falló su compilación)" >> BUILD-REPORT.txt; fi
+            if [ -f "dl/emu-$e.zip" ]; then
+              unzip -q "dl/emu-$e.zip" -d "stage" && echo "OK      $e" >> stage/BUILD-REPORT.txt
+            else
+              echo "FALTA   $e (falló su compilación)" >> stage/BUILD-REPORT.txt
+            fi
           done
-          for d in ../emulators/*/; do
-            n=$(basename "$d"); mkdir -p "licenses/$n"
-            cp -r "$d"LICENSE* "$d"COPYING* "$d"license* "licenses/$n/" 2>/dev/null || true
+          for d in emulators/*/; do
+            n=$(basename "$d"); mkdir -p "stage/licenses/$n"
+            cp -r "$d"LICENSE* "$d"COPYING* "$d"license* "stage/licenses/$n/" 2>/dev/null || true
           done
-          cp ../README.md .
-          cat BUILD-REPORT.txt
-          zip -qr ../EmuCore-Windows-x64.zip .
-      - uses: actions/upload-artifact@v4
-        with:
-          name: EmuCore-Windows-x64
-          path: EmuCore-Windows-x64.zip
-      - name: Publicar release (tags v*)
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" EmuCore-Windows-x64.zip --repo "${{ github.repository }}" --title "EmuCore ${{ github.ref_name }}" --notes-file stage/BUILD-REPORT.txt
+          cp README.md stage/
+          cat stage/BUILD-REPORT.txt
+          (cd stage && zip -qr ../EmuCore-Windows-x64.zip .)
+          ls -lh EmuCore-Windows-x64.zip
+      - name: Publicar (release "nightly", o release de versión si es un tag v*)
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            gh release create "${{ github.ref_name }}" EmuCore-Windows-x64.zip --repo "${{ github.repository }}" \
+              --title "EmuCore ${{ github.ref_name }}" --notes-file stage/BUILD-REPORT.txt
+          else
+            gh release view nightly --repo "${{ github.repository }}" >/dev/null 2>&1 || \
+              gh release create nightly --repo "${{ github.repository }}" --prerelease --target "${{ github.sha }}" \
+                --title "EmuCore nightly" --notes "Última compilación de main."
+            gh release upload nightly EmuCore-Windows-x64.zip --repo "${{ github.repository }}" --clobber
+            gh release edit nightly --repo "${{ github.repository }}" --notes-file stage/BUILD-REPORT.txt
+          fi
+      - name: Borrar release temporal
+        if: ${{ always() }}
+        run: gh release delete "$STAGE" --repo "${{ github.repository }}" --cleanup-tag --yes || true
