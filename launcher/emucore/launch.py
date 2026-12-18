@@ -1,0 +1,50 @@
+"""Construcción de la línea de comandos y lanzamiento de emuladores."""
+from __future__ import annotations
+
+import shlex
+import subprocess
+from pathlib import Path
+
+from .catalog import EMULATORS
+from .config import Config
+
+
+class LaunchError(Exception):
+    pass
+
+
+def build_command(cfg: Config, emu_id: str, rom: str | Path) -> list[str]:
+    emu = EMULATORS[emu_id]
+    exe = cfg.find_exe(emu_id)
+    if exe is None:
+        raise LaunchError(
+            f"No se encontró el ejecutable de {emu.name}. Compílalo en emulators/{emu_id}/ "
+            "o indica la ruta en Configuración."
+        )
+    cmd: list[str] = [str(exe)]
+    if emu.user_dir_flag:
+        d = cfg.data_dir(emu_id)
+        d.mkdir(parents=True, exist_ok=True)
+        cmd += [emu.user_dir_flag, str(d)]
+    elif emu.portable_dir:
+        cfg.data_dir(emu_id).mkdir(parents=True, exist_ok=True)
+
+    for s in emu.settings:
+        value = cfg.get(emu_id, s.key)
+        if s.kind == "bool" and value and s.args:
+            cmd += list(s.args)
+        elif s.kind == "choice" and s.args and value and value != s.default:
+            cmd += [a.format(value=value) for a in s.args]
+        elif s.key == "extra_args" and value:
+            cmd += shlex.split(str(value))
+
+    cmd += [a.format(rom=str(rom)) for a in emu.rom_args]
+    return cmd
+
+
+def launch(cfg: Config, emu_id: str, rom: str | Path) -> subprocess.Popen:
+    cmd = build_command(cfg, emu_id, rom)
+    try:
+        return subprocess.Popen(cmd, cwd=str(Path(cmd[0]).parent))
+    except OSError as e:
+        raise LaunchError(f"No se pudo iniciar {cmd[0]}: {e}") from e

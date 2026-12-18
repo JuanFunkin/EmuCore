@@ -1,0 +1,73 @@
+name: Launcher
+
+on:
+  push:
+    branches: [main]
+    paths: ["launcher/**", ".github/workflows/launcher.yml"]
+  pull_request:
+    paths: ["launcher/**"]
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: launcher
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        working-directory: launcher
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libxkbcommon0 libdbus-1-3 libfontconfig1 libgl1
+          pip install -r requirements.txt pytest
+      - name: Tests
+        working-directory: launcher
+        env:
+          QT_QPA_PLATFORM: offscreen
+          PYTHONPATH: .
+        run: python -m pytest -q
+
+  package:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: launcher
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build with PyInstaller
+        working-directory: launcher
+        shell: bash
+        run: |
+          pip install -r requirements.txt pyinstaller
+          if [ "$RUNNER_OS" = "Windows" ]; then ICON=emucore/assets/icon.ico; SEP=";"; else ICON=emucore/assets/icon.png; SEP=":"; fi
+          pyinstaller --noconfirm --windowed --name EmuCore --icon "$ICON" \
+            --add-data "emucore/assets${SEP}emucore/assets" run.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EmuCore-${{ runner.os }}
+          path: launcher/dist/EmuCore
+      - name: Attach to release
+        if: github.event_name == 'release'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd launcher/dist
+          if [ "$RUNNER_OS" = "Windows" ]; then 7z a "EmuCore-${RUNNER_OS}.zip" EmuCore; else zip -r "EmuCore-${RUNNER_OS}.zip" EmuCore; fi
+          gh release upload "${{ github.event.release.tag_name }}" "EmuCore-${RUNNER_OS}.zip" --clobber --repo "${{ github.repository }}"
