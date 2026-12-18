@@ -97,10 +97,10 @@ jobs:
       - name: Subir al release temporal
         shell: bash
         env:
-          GH_TOKEN: ${ github.token }
+          GH_TOKEN: ${{ github.token }}
         run: |
           (cd out && 7z a -tzip -mx=3 -bso0 -bsp0 "../emu-nes.zip" emulators)
-          gh release upload "$STAGE" emu-nes.zip --repo "${ github.repository }" --clobber
+          gh release upload "$STAGE" emu-nes.zip --repo "${{ github.repository }}" --clobber
 
   snes9x:
     name: Snes9x
@@ -128,10 +128,10 @@ jobs:
       - name: Subir al release temporal
         shell: bash
         env:
-          GH_TOKEN: ${ github.token }
+          GH_TOKEN: ${{ github.token }}
         run: |
           (cd out && 7z a -tzip -mx=3 -bso0 -bsp0 "../emu-snes9x.zip" emulators)
-          gh release upload "$STAGE" emu-snes9x.zip --repo "${ github.repository }" --clobber
+          gh release upload "$STAGE" emu-snes9x.zip --repo "${{ github.repository }}" --clobber
 
   project64:
     name: Project64
@@ -159,10 +159,10 @@ jobs:
       - name: Subir al release temporal
         shell: bash
         env:
-          GH_TOKEN: ${ github.token }
+          GH_TOKEN: ${{ github.token }}
         run: |
           (cd out && 7z a -tzip -mx=3 -bso0 -bsp0 "../emu-project64.zip" emulators)
-          gh release upload "$STAGE" emu-project64.zip --repo "${ github.repository }" --clobber
+          gh release upload "$STAGE" emu-project64.zip --repo "${{ github.repository }}" --clobber
 
   dolphin:
     name: Dolphin
@@ -190,10 +190,10 @@ jobs:
       - name: Subir al release temporal
         shell: bash
         env:
-          GH_TOKEN: ${ github.token }
+          GH_TOKEN: ${{ github.token }}
         run: |
           (cd out && 7z a -tzip -mx=3 -bso0 -bsp0 "../emu-dolphin.zip" emulators)
-          gh release upload "$STAGE" emu-dolphin.zip --repo "${ github.repository }" --clobber
+          gh release upload "$STAGE" emu-dolphin.zip --repo "${{ github.repository }}" --clobber
 
   melonds:
     name: melonDS
@@ -228,10 +228,10 @@ jobs:
       - name: Subir al release temporal
         shell: bash
         env:
-          GH_TOKEN: ${ github.token }
+          GH_TOKEN: ${{ github.token }}
         run: |
           (cd out && 7z a -tzip -mx=3 -bso0 -bsp0 "../emu-melonds.zip" emulators)
-          gh release upload "$STAGE" emu-melonds.zip --repo "${ github.repository }" --clobber
+          gh release upload "$STAGE" emu-melonds.zip --repo "${{ github.repository }}" --clobber
 
   citra:
     name: Citra (weihuoya, mejor esfuerzo)
@@ -261,10 +261,10 @@ jobs:
       - name: Subir al release temporal
         shell: bash
         env:
-          GH_TOKEN: ${ github.token }
+          GH_TOKEN: ${{ github.token }}
         run: |
           (cd out && 7z a -tzip -mx=3 -bso0 -bsp0 "../emu-citra.zip" emulators)
-          gh release upload "$STAGE" emu-citra.zip --repo "${ github.repository }" --clobber
+          gh release upload "$STAGE" emu-citra.zip --repo "${{ github.repository }}" --clobber
 
   cemu:
     name: Cemu
@@ -317,10 +317,10 @@ jobs:
       - name: Subir al release temporal
         shell: bash
         env:
-          GH_TOKEN: ${ github.token }
+          GH_TOKEN: ${{ github.token }}
         run: |
           (cd out && 7z a -tzip -mx=3 -bso0 -bsp0 "../emu-cemu.zip" emulators)
-          gh release upload "$STAGE" emu-cemu.zip --repo "${ github.repository }" --clobber
+          gh release upload "$STAGE" emu-cemu.zip --repo "${{ github.repository }}" --clobber
 
   eden:
     name: Eden (Switch, mejor esfuerzo)
@@ -339,12 +339,12 @@ jobs:
         with:
           cmake-version: "3.31.x"
       - uses: seanmiddleditch/gha-setup-ninja@v5
-      - uses: jakoch/install-vulkan-sdk-action@v1
-        with:
-          vulkan_version: 1.3.296.0
-          install_runtime: true
-          cache: true
-          stripdown: true
+      - name: Vulkan SDK (script del propio Eden)
+        shell: bash
+        run: |
+          sh emulators/eden/tools/windows/install-vulkan-sdk.sh
+          echo "VULKAN_SDK=C:/VulkanSDK/1.4.341.1" >> "$GITHUB_ENV"
+          echo "C:/VulkanSDK/1.4.341.1/Bin" >> "$GITHUB_PATH"
       - name: Compilar (CMake + Ninja + clang-cl)
         shell: bash
         run: |
@@ -358,10 +358,10 @@ jobs:
       - name: Subir al release temporal
         shell: bash
         env:
-          GH_TOKEN: ${ github.token }
+          GH_TOKEN: ${{ github.token }}
         run: |
           (cd out && 7z a -tzip -mx=3 -bso0 -bsp0 "../emu-eden.zip" emulators)
-          gh release upload "$STAGE" emu-eden.zip --repo "${ github.repository }" --clobber
+          gh release upload "$STAGE" emu-eden.zip --repo "${{ github.repository }}" --clobber
 
   package:
     name: Empaquetar EmuCore.zip
