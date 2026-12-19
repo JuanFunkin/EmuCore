@@ -1,0 +1,2515 @@
+[
+{
+"file": "Config/Dolphin.ini",
+"section": "Achievements",
+"key": "ApiToken",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Achievements",
+"key": "Enabled",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Achievements",
+"key": "EncoreEnabled",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Achievements",
+"key": "HardcoreEnabled",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Achievements",
+"key": "HostUrl",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Achievements",
+"key": "ProgressEnabled",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Achievements",
+"key": "SoundFeedback",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Achievements",
+"key": "SpectatorEnabled",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Achievements",
+"key": "UnofficialEnabled",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Achievements",
+"key": "Username",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Analytics",
+"key": "Enabled",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Analytics",
+"key": "ID",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Analytics",
+"key": "PermissionAsked",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "AutoUpdate",
+"key": "HashOverride",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "AutoUpdate",
+"key": "UpdateTrack",
+"kind": "string",
+"default": "Common::GetScmUpdateTrackStr()"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "BluetoothPassthrough",
+"key": "PID",
+"kind": "int",
+"default": "-1"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "BluetoothPassthrough",
+"key": "VID",
+"kind": "int",
+"default": "-1"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "ARAMExpansionSize",
+"kind": "int",
+"default": "0x400000"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "AccurateCPUCache",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "AccurateFmadds",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "AccurateNaNs",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "AgpCartAPath",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "AgpCartBPath",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "AudioBufferSize",
+"kind": "int",
+"default": "80"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "AudioFillGaps",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "AudioLatency",
+"kind": "int",
+"default": "20"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "AudioPreservePitch",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "AutoDiscChange",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "BBA_BUILTIN_DNS",
+"kind": "string",
+"default": "3.18.217.27"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "BBA_BUILTIN_IP",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "BBA_MAC",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "BBA_XLINK_CHAT_OSD",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "BBA_XLINK_IP",
+"kind": "string",
+"default": "127.0.0.1"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "CPUCore",
+"kind": "text",
+"default": "PowerPC::DefaultCPUCore()"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "CPUThread",
+"kind": "bool",
+"default": "DEFAULT_CPU_THREAD"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "CorrectTimeDrift",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "CustomRTCValue",
+"kind": "int",
+"default": "(30 * 365 + 7) * 24 * 60 * 60"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "DPL2Decoder",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "DPL2Quality",
+"kind": "text",
+"default": "AudioCommon::GetDefaultDPL2Quality()"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "DSPHLE",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "DefaultISO",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "DisableICache",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "DivByZeroExceptions",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "EmulationSpeed",
+"kind": "float",
+"default": "1.0f"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "EnableCheats",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "EnableCustomRTC",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "EnableSaveStates",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "EnableWiiLink",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "FPRF",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "FallbackRegion",
+"kind": "text",
+"default": "GetDefaultRegion()"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "FastDiscSpeed",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "Fastmem",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "FastmemArena",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "FloatExceptions",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "GBAAudioRoutingEnabled",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "GCIFolderAPath",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "GCIFolderBPath",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "GFXBackend",
+"kind": "string",
+"default": "VideoBackendBase::GetDefaultBackendConfigName()"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "GPUDeterminismMode",
+"kind": "string",
+"default": "auto"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "HSPDevice",
+"kind": "text",
+"default": "HSP::HSPDeviceType::None"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "JITFollowBranch",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "LargeEntryPointsMap",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "LoadGameIntoMemory",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "LowDCBZHack",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "MEM1Size",
+"kind": "int",
+"default": "Memory::MEM1_SIZE_RETAIL"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "MEM2Size",
+"kind": "int",
+"default": "Memory::MEM2_SIZE_RETAIL"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "MMU",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "MaxFallback",
+"kind": "int",
+"default": "100"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "MemcardAPath",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "MemcardBPath",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "MemoryCardSize",
+"kind": "int",
+"default": "-1"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "Overclock",
+"kind": "float",
+"default": "1.0f"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "OverclockEnable",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "OverrideBootIOS",
+"kind": "int",
+"default": "-1"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "OverrideRegionSettings",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "PageTableFastmem",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "PauseOnPanic",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "PerfMapDir",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "PrecisionFrameTiming",
+"kind": "bool",
+"default": "DEFAULT_PRECISION_FRAME_TIMING"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "RAMOverrideEnable",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "RushFramePresentation",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "SelectedLanguage",
+"kind": "int",
+"default": "0"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "SkipIPL",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "SlotB",
+"kind": "text",
+"default": "ExpansionInterface::EXIDeviceType::None"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "SmoothEarlyPresentation",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "SyncGPU",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "SyncGpuMaxDistance",
+"kind": "int",
+"default": "200000"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "SyncGpuMinDistance",
+"kind": "int",
+"default": "-200000"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "SyncGpuOverclock",
+"kind": "float",
+"default": "1.0f"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "SyncOnSkipIdle",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "TimingVariance",
+"kind": "int",
+"default": "40"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "VIOverclock",
+"kind": "float",
+"default": "1.0f"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "VIOverclockEnable",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "WiiKeyboard",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "WiiNusShopUrl",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "WiiSDCard",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "WiiSDCardAllowWrites",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "WiiSDCardFilesize",
+"kind": "int",
+"default": "0"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Core",
+"key": "WiimoteEnableSpeaker",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "DSP",
+"key": "Backend",
+"kind": "string",
+"default": "AudioCommon::GetDefaultSoundBackend()"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "DSP",
+"key": "CaptureLog",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "DSP",
+"key": "DSPThread",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "DSP",
+"key": "DumpAudio",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "DSP",
+"key": "DumpAudioSilent",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "DSP",
+"key": "DumpUCode",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "DSP",
+"key": "EnableJIT",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "DSP",
+"key": "Muted",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "DSP",
+"key": "Volume",
+"kind": "int",
+"default": "100"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "DSP",
+"key": "WASAPIDevice",
+"kind": "string",
+"default": "default"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Debug",
+"key": "JitBranchOff",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Debug",
+"key": "JitEnableProfiling",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Debug",
+"key": "JitFloatingPointOff",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Debug",
+"key": "JitIntegerOff",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Debug",
+"key": "JitLoadStoreOff",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Debug",
+"key": "JitLoadStorelXzOff",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Debug",
+"key": "JitLoadStorelbzxOff",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Debug",
+"key": "JitLoadStorelwzOff",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Debug",
+"key": "JitOff",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Debug",
+"key": "JitPairedOff",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Debug",
+"key": "JitRegisterCacheOff",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Display",
+"key": "DisableScreenSaver",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Display",
+"key": "Fullscreen",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Display",
+"key": "KeepWindowOnTop",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Display",
+"key": "RenderToMain",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Display",
+"key": "RenderWindowAutoSize",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Display",
+"key": "RenderWindowHeight",
+"kind": "int",
+"default": "480"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Display",
+"key": "RenderWindowWidth",
+"kind": "int",
+"default": "640"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Display",
+"key": "RenderWindowXPos",
+"kind": "int",
+"default": "-1"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Display",
+"key": "RenderWindowYPos",
+"kind": "int",
+"default": "-1"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "EmulatedUSBDevices",
+"key": "EmulateWiiSpeak",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "EmulatedUSBDevices",
+"key": "WiiSpeakMuted",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "FifoPlayer",
+"key": "LoopReplay",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GBA",
+"key": "BIOS",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GBA",
+"key": "SavesInRomPath",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GBA",
+"key": "SavesPath",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ColumnBanner",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ColumnBlockSize",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ColumnCompression",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ColumnDescription",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ColumnFileFormat",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ColumnFileName",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ColumnFilePath",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ColumnID",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ColumnNotes",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ColumnPlatform",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ColumnRegion",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ColumnSize",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ColumnTags",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ColumnTimePlayed",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ColumnTitle",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ListAustralia",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ListDrives",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ListElfDol",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ListFrance",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ListGC",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ListGermany",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ListItaly",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ListJap",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ListKorea",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ListNetherlands",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ListPal",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ListRussia",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ListSort",
+"kind": "int",
+"default": "3"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ListSortSecondary",
+"kind": "int",
+"default": "0"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ListSpain",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ListTaiwan",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ListTriforce",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ListUnknown",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ListUsa",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ListWad",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ListWii",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "GameList",
+"key": "ListWorld",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "General",
+"key": "CurrentStatePath",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "General",
+"key": "DumpPath",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "General",
+"key": "EnablePlayTimeTracking",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "General",
+"key": "GDBPort",
+"kind": "int",
+"default": "-1"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "General",
+"key": "GDBSocket",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "General",
+"key": "HotkeysRequireFocus",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "General",
+"key": "ISOPaths",
+"kind": "int",
+"default": "0"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "General",
+"key": "LoadPath",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "General",
+"key": "NANDRootPath",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "General",
+"key": "RecursiveISOPaths",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "General",
+"key": "ResourcePackPath",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "General",
+"key": "ShowFrameCount",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "General",
+"key": "ShowLag",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "General",
+"key": "SkylandersCollectionPath",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "General",
+"key": "UseDiscordPresence",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "General",
+"key": "UseGameCovers",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "General",
+"key": "UseGameCovers",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "General",
+"key": "WFSPath",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "General",
+"key": "WiiSDCardPath",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "General",
+"key": "WirelessMac",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Input",
+"key": "BackgroundInput",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Interface",
+"key": "AbortOnPanicAlert",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Interface",
+"key": "ConfirmStop",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Interface",
+"key": "CursorVisibility",
+"kind": "text",
+"default": "ShowCursor::OnMovement"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Interface",
+"key": "DebugModeEnabled",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Interface",
+"key": "LanguageCode",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Interface",
+"key": "LockCursor",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Interface",
+"key": "OnScreenDisplayMessages",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Interface",
+"key": "PauseOnFocusLost",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Interface",
+"key": "ShowActiveTitle",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Interface",
+"key": "SkipNKitWarning",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Interface",
+"key": "ThemeName",
+"kind": "string",
+"default": "DEFAULT_THEME_DIR"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Interface",
+"key": "UsePanicHandlers",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Movie",
+"key": "Author",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Movie",
+"key": "DumpFrames",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Movie",
+"key": "DumpFramesSilent",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Movie",
+"key": "PauseMovie",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Movie",
+"key": "ShowInputDisplay",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Movie",
+"key": "ShowMovieWindow",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Movie",
+"key": "ShowRTC",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Movie",
+"key": "ShowRerecord",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "Address",
+"kind": "string",
+"default": "127.0.0.1"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "BufferSize",
+"kind": "int",
+"default": "5"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "BufferSizeClient",
+"kind": "int",
+"default": "1"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "ChunkedUploadLimit",
+"kind": "int",
+"default": "3000"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "ConnectPort",
+"kind": "int",
+"default": "DEFAULT_LISTEN_PORT"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "EnableQoS",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "GolfModeOverlay",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "HideRemoteGBAs",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "HostCode",
+"kind": "string",
+"default": "00000000"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "HostPort",
+"kind": "int",
+"default": "DEFAULT_LISTEN_PORT"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "IndexName",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "IndexPassword",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "IndexRegion",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "IndexServer",
+"kind": "string",
+"default": "https://lobby.dolphin-emu.org"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "ListenPort",
+"kind": "int",
+"default": "DEFAULT_LISTEN_PORT"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "NetworkMode",
+"kind": "string",
+"default": "fixeddelay"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "Nickname",
+"kind": "string",
+"default": "Player"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "RecordInputs",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "StrictSettingsSync",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "SyncAllWiiSaves",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "SyncCodes",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "SyncSaves",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "TraversalChoice",
+"kind": "string",
+"default": "direct"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "TraversalPort",
+"kind": "int",
+"default": "6262"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "TraversalPortAlt",
+"kind": "int",
+"default": "6226"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "TraversalServer",
+"kind": "string",
+"default": "stun.dolphin-emu.org"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "UseIndex",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "UseUPNP",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "NetPlay",
+"key": "WriteSaveData",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Network",
+"key": "DumpAsPCAP",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Network",
+"key": "DumpBBA",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Network",
+"key": "NetworkTimeout",
+"kind": "int",
+"default": "190"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Network",
+"key": "SSLDumpPeerCert",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Network",
+"key": "SSLDumpRead",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Network",
+"key": "SSLDumpRootCA",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Network",
+"key": "SSLDumpWrite",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "SDL_Hints",
+"key": "SDL_JOYSTICK_WGI",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "Settings",
+"key": "OSDFontSize",
+"kind": "int",
+"default": "13"
+},
+{
+"file": "Config/Dolphin.ini",
+"section": "USBPassthrough",
+"key": "Devices",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/FreeLookNew.ini",
+"section": "Camera1",
+"key": "ControlType",
+"kind": "text",
+"default": "FreeLook::ControlType::SixAxis"
+},
+{
+"file": "Config/FreeLookNew.ini",
+"section": "General",
+"key": "BackgroundInput",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/FreeLookNew.ini",
+"section": "General",
+"key": "Enabled",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "ColorCorrection",
+"key": "CorrectColorSpace",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "ColorCorrection",
+"key": "CorrectGamma",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "ColorCorrection",
+"key": "GameGamma",
+"kind": "float",
+"default": "2.35f"
+},
+{
+"file": "Config/GFX.ini",
+"section": "ColorCorrection",
+"key": "HDRPaperWhiteNits",
+"kind": "float",
+"default": "203.f"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Enhancements",
+"key": "DisableCopyFilter",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Enhancements",
+"key": "ForceTrueColor",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Enhancements",
+"key": "HDROutput",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "GameSpecific",
+"key": "PerfQueriesEnable",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Hacks",
+"key": "BBoxEnable",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Hacks",
+"key": "CapImmediateXFB",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Hacks",
+"key": "DeferEFBCopies",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Hacks",
+"key": "DisableCopyToVRAM",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Hacks",
+"key": "EFBAccessEnable",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Hacks",
+"key": "EFBAccessTileSize",
+"kind": "int",
+"default": "64"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Hacks",
+"key": "EFBScaledCopy",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Hacks",
+"key": "EFBToTextureEnable",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Hacks",
+"key": "EarlyXFBOutput",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Hacks",
+"key": "FastTextureSampling",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Hacks",
+"key": "ForceProgressive",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Hacks",
+"key": "ImmediateXFBEnable",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Hacks",
+"key": "MissingColorValue",
+"kind": "int",
+"default": "0xFFFFFFFF"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Hacks",
+"key": "NoMipmapping",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Hacks",
+"key": "SkipDuplicateXFBs",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Hacks",
+"key": "VISkip",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Hacks",
+"key": "VertexRounding",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Hacks",
+"key": "XFBToTextureEnable",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Hardware",
+"key": "Adapter",
+"kind": "int",
+"default": "0"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Hardware",
+"key": "VSync",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "AspectRatio",
+"kind": "text",
+"default": "AspectMode::Auto"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "BackendMultithreading",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "BitrateKbps",
+"kind": "int",
+"default": "25000"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "BorderlessFullscreen",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "CPUCull",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "CacheHiresTextures",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "Crop",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "CropCustom",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "CropCustomBottom",
+"kind": "int",
+"default": "0"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "CropCustomLeft",
+"kind": "int",
+"default": "0"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "CropCustomRight",
+"kind": "int",
+"default": "0"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "CropCustomTop",
+"kind": "int",
+"default": "0"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "CustomAspectRatioHeight",
+"kind": "int",
+"default": "1"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "CustomAspectRatioWidth",
+"kind": "int",
+"default": "1"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "DisableFog",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "DriverLibName",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "DumpBaseTextures",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "DumpCodec",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "DumpEFBTarget",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "DumpEncoder",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "DumpFormat",
+"kind": "string",
+"default": "avi"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "DumpFramesAsImages",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "DumpMipTextures",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "DumpPath",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "DumpPixelFormat",
+"kind": "string",
+"default": ""
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "DumpTextures",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "DumpXFBTarget",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "EnableMods",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "EnablePixelLighting",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "EnableValidationLayer",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "FastDepthCalc",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "HiresTextures",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "InternalResolution",
+"kind": "int",
+"default": "1"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "LogRenderTimeToFile",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "MSAA",
+"kind": "int",
+"default": "1"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "MaxInternalResolution",
+"kind": "int",
+"default": "12"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "OverlayProjStats",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "OverlayScissorStats",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "OverlayStats",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "PNGCompressionLevel",
+"kind": "int",
+"default": "6"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "PerfSampWindowMS",
+"kind": "int",
+"default": "1000"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "PreferGLES",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "SSAA",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "SWDumpObjects",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "SWDumpTevStages",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "SWDumpTevTexFetches",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "ShaderCache",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "ShaderCompilerThreads",
+"kind": "int",
+"default": "1"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "ShowFPS",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "ShowFTimes",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "ShowGraphs",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "ShowInternalResolution",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "ShowNetPlayMessages",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "ShowNetPlayPing",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "ShowSpeed",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "ShowSpeedColors",
+"kind": "bool",
+"default": "true"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "ShowVPS",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "ShowVTimes",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "SuggestedAspectRatio",
+"kind": "text",
+"default": "AspectMode::Auto"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "TexFmtOverlayCenter",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "TexFmtOverlayEnable",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "UseLossless",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "VertexLoaderType",
+"kind": "text",
+"default": "VertexLoaderType::Native"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "WireFrame",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Settings",
+"key": "wideScreenHack",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Stereoscopy",
+"key": "StereoConvergence",
+"kind": "float",
+"default": "20"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Stereoscopy",
+"key": "StereoDepth",
+"kind": "float",
+"default": "20"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Stereoscopy",
+"key": "StereoDepthPercentage",
+"kind": "float",
+"default": "100"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Stereoscopy",
+"key": "StereoEFBMonoDepth",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Stereoscopy",
+"key": "StereoMode",
+"kind": "text",
+"default": "StereoMode::Off"
+},
+{
+"file": "Config/GFX.ini",
+"section": "Stereoscopy",
+"key": "StereoSwapEyes",
+"kind": "bool",
+"default": "false"
+},
+{
+"file": "Config/WiimoteNew.ini",
+"section": "BalanceBoard",
+"key": "Source",
+"kind": "text",
+"default": "WiimoteSource::None"
+},
+{
+"file": "Config/WiimoteNew.ini",
+"section": "Wiimote1",
+"key": "Source",
+"kind": "text",
+"default": "WiimoteSource::Emulated"
+},
+{
+"file": "Config/WiimoteNew.ini",
+"section": "Wiimote2",
+"key": "Source",
+"kind": "text",
+"default": "WiimoteSource::None"
+},
+{
+"file": "Config/WiimoteNew.ini",
+"section": "Wiimote3",
+"key": "Source",
+"kind": "text",
+"default": "WiimoteSource::None"
+},
+{
+"file": "Config/WiimoteNew.ini",
+"section": "Wiimote4",
+"key": "Source",
+"kind": "text",
+"default": "WiimoteSource::None"
+}
+]

@@ -134,3 +134,11 @@ def test_language_switch():
     i18n.set_language("es")
     assert i18n.tr("Jugar") == "Jugar"
     assert i18n.resolve("auto") in ("es", "en")
+
+
+def test_settings_roundtrip(tmp_path):
+    from emucore import settingsdb as sdb
+    sdb.save("eden", tmp_path, {"config/qt-config.ini": {("Renderer", "backend"): "0"}})
+    rows = sdb.load("eden", tmp_path)
+    assert any(o.key == "backend" and v == "0" for _f, o, v in rows)
+    assert len(sdb.dolphin_schema()) > 200

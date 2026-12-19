@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (
     QTabWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
-from . import cemu_packs, mods
+from . import cemu_packs, mods, settingsdb
 from .catalog import EMULATORS, SYSTEMS
 from .config import Config, app_root
 from .i18n import LANGUAGES, tr
@@ -189,6 +189,111 @@ class GraphicPacksTab(QWidget):
 
 
 # --------------------------------------------------------------------------- ajustes por emulador
+class AdvancedTab(QWidget):
+    """Every setting of the emulator, written straight to its own config files."""
+
+    def __init__(self, cfg: Config, emu_id: str):
+        super().__init__()
+        self.cfg, self.emu_id = cfg, emu_id
+        self.rows: list[tuple[str, settingsdb.Opt, QWidget, str | None]] = []
+        lay = QVBoxLayout(self)
+        top = QHBoxLayout()
+        self.search = QLineEdit()
+        self.search.setPlaceholderText(tr("Buscar ajuste…"))
+        self.search.textChanged.connect(self.apply_filter)
+        self.native = QPushButton(tr("Abrir ventana de ajustes nativa"))
+        self.native.clicked.connect(self.open_native)
+        reload_b = QPushButton(tr("Recargar"))
+        reload_b.clicked.connect(self.reload)
+        top.addWidget(self.search, 1)
+        top.addWidget(reload_b)
+        top.addWidget(self.native)
+        lay.addLayout(top)
+        self.table = QTableWidget(0, 3)
+        self.table.setHorizontalHeaderLabels([tr("Sección"), tr("Ajuste"), tr("Valor")])
+        self.table.horizontalHeader().setStretchLastSection(True)
+        self.table.setColumnWidth(0, 200)
+        self.table.setColumnWidth(1, 250)
+        self.table.verticalHeader().hide()
+        self.table.setSelectionMode(QAbstractItemView.NoSelection)
+        lay.addWidget(self.table, 1)
+        self.hint = QLabel("", wordWrap=True)
+        self.hint.setObjectName("hint")
+        lay.addWidget(self.hint)
+        self.reload()
+
+    def reload(self):
+        self.rows.clear()
+        self.table.setRowCount(0)
+        data = self.cfg.data_dir(self.emu_id)
+        rows = settingsdb.load(self.emu_id, data)
+        self.table.setRowCount(len(rows))
+        for i, (rel, o, cur) in enumerate(rows):
+            sec = QTableWidgetItem((o.file or rel).replace("Config/", "") + (" · " if o.section else "") + o.section)
+            name = QTableWidgetItem(o.label or o.key)
+            name.setToolTip(f"{o.section}/{o.key}  (default: {o.default or '—'})")
+            for it in (sec, name):
+                it.setFlags(Qt.ItemIsEnabled)
+            self.table.setItem(i, 0, sec)
+            self.table.setItem(i, 1, name)
+            val = cur if cur is not None else o.default
+            if o.kind == "bool":
+                w = QCheckBox()
+                w.setChecked(str(val).lower() in settingsdb.TRUE)
+            elif o.kind == "choice":
+                w = QComboBox()
+                for v, lab in o.choices:
+                    w.addItem(lab, v)
+                idx = w.findData(str(val))
+                if idx < 0:
+                    w.addItem(str(val), str(val))
+                    idx = w.count() - 1
+                w.setCurrentIndex(idx)
+            else:
+                w = QLineEdit(str(val))
+            self.table.setCellWidget(i, 2, w)
+            self.rows.append((rel, o, w, cur))
+        n = len(rows)
+        self.hint.setText(tr("{n} ajustes. Los valores se escriben en los archivos de configuración del emulador al guardar.").format(n=n)
+                          + ("" if any(c is not None for *_, c in self.rows) else
+                             "  " + tr("Aún no hay archivo de configuración: se creará al guardar (o abre el emulador una vez).")))
+
+    def apply_filter(self, text: str):
+        t = text.lower()
+        for i, (rel, o, w, _c) in enumerate(self.rows):
+            self.table.setRowHidden(i, bool(t) and t not in f"{o.section} {o.key} {o.label}".lower())
+
+    def open_native(self):
+        exe = self.cfg.find_exe(self.emu_id)
+        if not exe:
+            QMessageBox.warning(self, "EmuCore", tr("No encontrado — indica la ruta"))
+            return
+        import subprocess
+        subprocess.Popen([str(exe)], cwd=str(exe.parent))
+
+    @staticmethod
+    def _value(w: QWidget) -> str:
+        if isinstance(w, QCheckBox):
+            return "true" if w.isChecked() else "false"
+        if isinstance(w, QComboBox):
+            return str(w.currentData())
+        return w.text().strip()
+
+    def apply(self):
+        changes: dict[str, dict[tuple[str, str], str]] = {}
+        for rel, o, w, cur in self.rows:
+            v = self._value(w)
+            old = cur.lower() if isinstance(cur, str) else (o.default.lower() if cur is None else "")
+            if cur is None and v.lower() == o.default.lower():
+                continue  # untouched default
+            if isinstance(cur, str) and v.lower() == cur.lower():
+                continue
+            if o.kind == "bool" and o.default in ("0", "1"):
+                v = "1" if v == "true" else "0"
+            changes.setdefault(rel, {})[(o.section, o.key)] = v
+        settingsdb.save(self.emu_id, self.cfg.data_dir(self.emu_id), changes)
+
+
 class EmulatorPage(QWidget):
     def __init__(self, cfg: Config, emu_id: str):
         super().__init__()
@@ -227,6 +332,9 @@ class EmulatorPage(QWidget):
         open_btn.clicked.connect(lambda: open_folder(cfg.data_dir(emu_id)))
         form.addRow(open_btn)
         tabs.addTab(general, tr("General"))
+        self.adv = AdvancedTab(cfg, emu_id) if settingsdb.files_for(emu_id, cfg.data_dir(emu_id)) else None
+        if self.adv:
+            tabs.addTab(self.adv, tr("Todos los ajustes"))
         if emu.graphic_packs:
             tabs.addTab(GraphicPacksTab(cfg), tr("Paquetes gráficos"))
         if emu.mods:
@@ -241,6 +349,8 @@ class EmulatorPage(QWidget):
             self.exe.setText(p)
 
     def apply(self):
+        if self.adv:
+            self.adv.apply()
         self.cfg.set_exe(self.emu_id, self.exe.text().strip())
         for key, w in self.widgets.items():
             if isinstance(w, QCheckBox):
