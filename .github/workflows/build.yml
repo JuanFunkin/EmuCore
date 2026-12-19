@@ -15,7 +15,7 @@ permissions:
 
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   STAGE: ci-${{ github.run_id }}
@@ -399,7 +399,7 @@ jobs:
             mingw-w64-ucrt-x86_64-vulkan-memory-allocator mingw-w64-ucrt-x86_64-vulkan-devel
             mingw-w64-ucrt-x86_64-glslang mingw-w64-ucrt-x86_64-boost mingw-w64-ucrt-x86_64-lz4
             mingw-w64-ucrt-x86_64-zlib mingw-w64-ucrt-x86_64-zstd mingw-w64-ucrt-x86_64-enet
-            mingw-w64-ucrt-x86_64-opus mingw-w64-ucrt-x86_64-libusb mingw-w64-ucrt-x86_64-SDL3
+            mingw-w64-ucrt-x86_64-opus mingw-w64-ucrt-x86_64-libusb mingw-w64-ucrt-x86_64-sdl3
       - name: Compilar (CMake + Ninja)
         shell: msys2 {0}
         run: |
