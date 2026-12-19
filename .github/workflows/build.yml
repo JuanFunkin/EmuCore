@@ -93,6 +93,8 @@ jobs:
           cmake --build build/nes --config Release --parallel
       - name: Recoger resultado
         shell: bash
+        env:
+          ONLY_EXE: "0"
         run: bash scripts/ci/collect.sh nes "nes.exe" build/nes
       - name: Subir al release temporal
         shell: bash
@@ -162,6 +164,8 @@ jobs:
         run: msbuild Project64.sln -p:Configuration=Release -p:Platform=x64 -p:PlatformToolset=v143 -p:WindowsTargetPlatformVersion=10.0 -m
       - name: Recoger resultado
         shell: bash
+        env:
+          ONLY_EXE: "0"
         run: bash scripts/ci/collect.sh project64 "Project64.exe" emulators/project64/Bin
       - name: Subir al release temporal
         shell: bash
@@ -193,6 +197,8 @@ jobs:
           cmake --build build/dolphin --config Release --parallel
       - name: Recoger resultado
         shell: bash
+        env:
+          ONLY_EXE: "0"
         run: bash scripts/ci/collect.sh dolphin "Dolphin.exe" build/dolphin
       - name: Subir al release temporal
         shell: bash
@@ -231,6 +237,8 @@ jobs:
           cmake --build --preset release-windows-x86_64
       - name: Recoger resultado
         shell: bash
+        env:
+          ONLY_EXE: "1"
         run: bash scripts/ci/collect.sh melonds "melonDS.exe" emulators/melonds/build
       - name: Subir al release temporal
         shell: bash
@@ -264,6 +272,8 @@ jobs:
           cmake --build build/citra --config Release --parallel
       - name: Recoger resultado
         shell: bash
+        env:
+          ONLY_EXE: "0"
         run: bash scripts/ci/collect.sh citra "citra-qt.exe" build/citra
       - name: Subir al release temporal
         shell: bash
@@ -324,6 +334,8 @@ jobs:
           mv ../bin/Cemu_release.exe ../bin/Cemu.exe
       - name: Recoger resultado
         shell: bash
+        env:
+          ONLY_EXE: "0"
         run: bash scripts/ci/collect.sh cemu "Cemu.exe" emulators/cemu/bin
       - name: Subir al release temporal
         shell: bash

@@ -8,6 +8,11 @@ found=$(find "$root" -type f -iname "$exe" -printf '%T@ %p\n' | sort -rn | head 
 echo "Ejecutable: $found"
 dest="out/emulators/$id"
 mkdir -p "$dest"
-cp -a "$(dirname "$found")/." "$dest/"
-find "$dest" -name '*.pdb' -delete
+if [ "${ONLY_EXE:-0}" = 1 ]; then   # compilaciones estáticas: basta el ejecutable
+  cp -a "$found" "$dest/"
+else
+  cp -a "$(dirname "$found")/." "$dest/"
+fi
+find "$dest" \( -name '*.pdb' -o -name '*.lib' -o -name '*.exp' -o -name '*.map' -o -name '*.ilk' \) -delete
+rm -rf "$dest/pdb" "$dest/lib" "$dest/map" "$dest/vcpkg_installed"
 ls "$dest" | head -30
