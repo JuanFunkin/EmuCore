@@ -55,7 +55,7 @@ EXTRA = Setting("extra_args", "Argumentos extra (línea de comandos)", "str", ""
 
 EMULATORS: dict[str, Emulator] = {e.id: e for e in (
     Emulator(
-        "nes", "NES (emulador en C)", ("nes", "nes.exe"),
+        "nes", "NES", ("nes", "nes.exe"),
         settings=(EXTRA,),
         notes="Emulador NES en C puro (SDL). Sin mods ni texturas.",
     ),
@@ -75,8 +75,8 @@ EMULATORS: dict[str, Emulator] = {e.id: e for e in (
         user_dir_flag="-u",
         settings=(
             FULLSCREEN("-C", "Dolphin.Display.Fullscreen=True"),
-            Setting("backend", "Backend de video", "choice", "Predeterminado",
-                    ("Predeterminado", "Vulkan", "OGL", "D3D11", "D3D12", "Metal", "Null"),
+            Setting("backend", "Backend de video", "choice", "Auto",
+                    ("Auto", "Vulkan", "OGL", "D3D11", "D3D12", "Metal", "Null"),
                     args=("-v", "{value}")),
             Setting("hires", "Cargar texturas personalizadas", "bool", True,
                     args=("-C", "Graphics.Settings.HiresTextures=True")),
@@ -130,7 +130,7 @@ EMULATORS: dict[str, Emulator] = {e.id: e for e in (
         ),
     ),
     Emulator(
-        "yuzu", "Yuzu (Nintendo Switch, alterno)", ("yuzu", "yuzu.exe", "yuzu-cmd"),
+        "yuzu", "Yuzu (Nintendo Switch, alt.)", ("yuzu", "yuzu.exe", "yuzu-cmd"),
         rom_args=("-g", "{rom}"),
         portable_dir="user",
         settings=(FULLSCREEN("-f"), EXTRA),

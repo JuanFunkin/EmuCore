@@ -1,0 +1,118 @@
+"""Traducciones mínimas (español -> inglés). El texto fuente de la interfaz está en español.
+
+El idioma se elige en Configuración > General (auto / Español / English) y se aplica al reiniciar.
+"""
+from __future__ import annotations
+
+import locale
+
+LANGUAGES = {"auto": "Auto", "es": "Español", "en": "English"}
+
+EN = {
+    # --- ventana principal ---
+    "Todos los sistemas": "All systems",
+    "Buscar juego…": "Search games…",
+    "Actualizar biblioteca": "Refresh library",
+    "Configuración": "Settings",
+    "Jugar": "Play",
+    "Juego": "Game",
+    "Sistema": "System",
+    "Emulador": "Emulator",
+    "Añade tus carpetas de juegos en Configuración > General.": "Add your game folders in Settings > General.",
+    "{n} de {total} juegos": "{n} of {total} games",
+    "Iniciando {title}…": "Starting {title}…",
+    # --- configuración ---
+    "Configuración — EmuCore": "Settings — EmuCore",
+    "Guardar": "Save",
+    "Cancelar": "Cancel",
+    "General": "General",
+    "Idioma (se aplica al reiniciar)": "Language (applies on restart)",
+    "Carpetas de juegos": "Game folders",
+    "Carpeta de juegos": "Game folder",
+    "Añadir carpeta…": "Add folder…",
+    "Quitar": "Remove",
+    "Emulador para {system}:": "Emulator for {system}:",
+    "Ejecutable:": "Executable:",
+    "Ejecutable del emulador": "Emulator executable",
+    "No encontrado — indica la ruta": "Not found — set the path",
+    "Abrir carpeta de datos": "Open data folder",
+    "Abrir carpeta": "Open folder",
+    # --- mods / paquetes gráficos ---
+    "Tipo:": "Type:",
+    "Mods y texturas": "Mods & textures",
+    "Añadir archivo/ZIP…": "Add file/ZIP…",
+    "Eliminar": "Delete",
+    "Carpeta del mod/textura": "Mod/texture folder",
+    "Archivo o ZIP": "File or ZIP",
+    "Escribe primero un identificador de juego válido.": "Enter a valid game ID first.",
+    "¿Eliminar {name}?": "Delete {name}?",
+    "Paquetes gráficos": "Graphic packs",
+    "Filtrar por nombre, ruta o Title ID…": "Filter by name, path or Title ID…",
+    "Descargar paquetes gráficos": "Download graphic packs",
+    "{n} paquetes gráficos encontrados.": "{n} graphic packs found.",
+    "No hay paquetes gráficos. Usa «Descargar paquetes gráficos».": "No graphic packs yet. Use “Download graphic packs”.",
+    "Paquetes gráficos actualizados ({tag}).": "Graphic packs updated ({tag}).",
+    "No se pudo descargar: {err}": "Download failed: {err}",
+    # --- lanzamiento ---
+    "No se encontró el ejecutable de {name}. Compílalo en emulators/{id}/ o indica la ruta en Configuración.":
+        "Could not find the executable for {name}. Build it into emulators/{id}/ or set its path in Settings.",
+    "No se pudo iniciar {exe}: {err}": "Could not start {exe}: {err}",
+    # --- catálogo: ajustes ---
+    "Pantalla completa": "Fullscreen",
+    "Argumentos extra (línea de comandos)": "Extra arguments (command line)",
+    "Backend de video": "Video backend",
+    "Cargar texturas personalizadas": "Load custom textures",
+    "Cachear texturas en memoria": "Cache textures in memory",
+    "Activar mods gráficos": "Enable graphics mods",
+    # --- catálogo: mods ---
+    "Texturas personalizadas": "Custom textures",
+    "Mods gráficos": "Graphics mods",
+    "Parches Riivolution": "Riivolution patches",
+    "Parches / cheats (GameSettings)": "Patches / cheats (GameSettings)",
+    "Texturas volcadas": "Dumped textures",
+    "Mods (romfs / exefs)": "Mods (romfs / exefs)",
+    "Mods (romfs / exefs / cheats)": "Mods (romfs / exefs / cheats)",
+    "Cada juego usa su propia carpeta con el Game ID de 6 caracteres.":
+        "Each game uses its own folder named after its 6-character Game ID.",
+    "Cada mod es una carpeta con su metadata.json.": "Each mod is a folder containing its metadata.json.",
+    "Archivos <GameID>.ini con parches, Action Replay o Gecko.": "<GameID>.ini files with patches, Action Replay or Gecko codes.",
+    "Activa «Usar texturas personalizadas» en Emulación > Configurar > Mejoras.":
+        "Enable “Use custom textures” in Emulation > Configure > Enhancements.",
+    "Cada mod es una subcarpeta: load/<TitleID>/<NombreMod>/{romfs,exefs,cheats}.":
+        "Each mod is a subfolder: load/<TitleID>/<ModName>/{romfs,exefs,cheats}.",
+    "Game ID (p. ej. GALE01)": "Game ID (e.g. GALE01)",
+    "Title ID (16 hex)": "Title ID (16 hex)",
+    # --- catálogo: notas ---
+    "Emulador NES en C puro (SDL). Sin mods ni texturas.": "Pure C NES emulator (SDL). No mods or textures.",
+    "Los trucos (cheats) se administran desde el propio Snes9x.": "Cheats are managed from within Snes9x itself.",
+    "Las texturas HD dependen del plugin de video (GLideN64) configurado en Project64.":
+        "HD textures depend on the video plugin (GLideN64) configured in Project64.",
+    "Azahar es el sucesor mantenido de Citra.": "Azahar is the maintained successor of Citra.",
+}
+
+_lang = "es"
+
+
+def resolve(pref: str) -> str:
+    if pref in ("es", "en"):
+        return pref
+    try:
+        loc = (locale.getlocale()[0] or "").lower()
+    except (ValueError, TypeError):
+        loc = ""
+    return "es" if loc.startswith("es") else "en"
+
+
+def set_language(pref: str) -> str:
+    global _lang
+    _lang = resolve(pref)
+    return _lang
+
+
+def current() -> str:
+    return _lang
+
+
+def tr(text: str, **kw) -> str:
+    out = EN.get(text, text) if _lang == "en" else text
+    return out.format(**kw) if kw else out

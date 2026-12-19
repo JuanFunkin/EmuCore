@@ -2,71 +2,74 @@
 
 # EmuCore
 
-Un solo frontend para jugar desde **NES hasta Nintendo Switch**, con una sección de
-configuración independiente por emulador (paquetes gráficos de Cemu, texturas y mods de
-Dolphin / Azahar / Eden, etc.).
+🇬🇧 English · 🇪🇸 [Español](README.es.md)
 
-| Sistema | Emulador | Extras en EmuCore |
+One frontend to play everything from the **NES to the Nintendo Switch**, with a separate settings
+page for each emulator (Cemu graphic packs, custom textures and mods for Dolphin / Azahar / Eden, and more).
+The interface is available in **English and Spanish** (Settings > General > Language).
+
+| System | Emulator | EmuCore extras |
 |---|---|---|
 | NES | `emulators/nes` | — |
 | SNES | `emulators/snes9x` | — |
 | Nintendo 64 | `emulators/project64` | — |
-| GameCube / Wii | `emulators/dolphin` | texturas personalizadas, mods gráficos, Riivolution, parches |
+| GameCube / Wii | `emulators/dolphin` | custom textures, graphics mods, Riivolution, patches |
 | Nintendo DS | `emulators/melonds` | — |
-| Nintendo 3DS | `emulators/azahar` | texturas personalizadas, mods, volcado de texturas |
-| Wii U | `emulators/cemu` | gestor y descargador de paquetes gráficos |
-| Switch | `emulators/eden` (+ `yuzu` alterno) | mods romfs / exefs / cheats |
+| Nintendo 3DS | `emulators/azahar` | custom textures, mods, texture dumping |
+| Wii U | `emulators/cemu` | graphic pack manager and downloader |
+| Switch | `emulators/eden` (+ `yuzu` as an alternative) | romfs / exefs / cheat mods |
 
-## Arquitectura
+## Architecture
 
-Cada emulador conserva su código fuente y su licencia (GPL, MIT, etc.) en `emulators/<id>/`.
-Se compilan por separado y el launcher (`launcher/`, Python + Qt) los lanza con la
-configuración de cada uno. Unir todos los núcleos en un único binario no es viable (distintos
-build systems, versiones de Qt/wx/SDL y licencias).
+Each emulator keeps its own source code and license (GPL, MIT, …) under `emulators/<id>/`.
+They are built separately, and the launcher (`launcher/`, Python + Qt) starts them with the
+settings you choose for each one. Merging every core into a single binary is not feasible
+(different build systems, Qt/wx/SDL versions and licenses), so EmuCore ships **one `EmuCore.exe`**
+plus the emulators side by side in one package.
 
-Estructura de una instalación:
+Layout of an installation:
 
 ```
 EmuCore/
-├── EmuCore(.exe)
+├── EmuCore.exe
 └── emulators/
     ├── dolphin/Dolphin.exe
     ├── cemu/Cemu.exe
     └── ...
 ```
 
-El launcher busca los ejecutables en `emulators/<id>/` (hasta 3 niveles) o usa la ruta que
-indiques en *Configuración*. Los datos de usuario (mods, texturas, paquetes gráficos) van en
-`<emulador>/portable` (Cemu), `<emulador>/user` (Azahar, Eden, Yuzu) o `%APPDATA%/EmuCore/data/<id>` (Dolphin, vía `-u`).
+The launcher looks for executables in `emulators/<id>/` (up to 3 levels deep) or uses the path
+you set in *Settings*. User data (mods, textures, graphic packs) lives in `<emulator>/portable`
+(Cemu), `<emulator>/user` (Azahar, Eden, Yuzu) or `%APPDATA%/EmuCore/data/<id>` (Dolphin, via `-u`).
 
-## Desarrollo
+## Build and package
+
+`.github/workflows/build.yml` is the only workflow. It builds the launcher (a single `EmuCore.exe`)
+and every emulator its own way (MSBuild, CMake, vcpkg, MSYS2…) in parallel jobs, and the final job
+merges everything into **`EmuCore-Windows-x64.zip`**, published in the `nightly` release:
+
+```
+EmuCore.exe            <- unified interface
+emulators/<id>/...     <- each emulator, separate but inside the same package
+licenses/  BUILD-REPORT.txt
+```
+
+If an emulator fails to build, the ZIP is still produced and `BUILD-REPORT.txt` marks it as `FALTA` (missing).
+GitHub's source ZIPs do not include submodules, so CI downloads them from the upstream repositories
+(`scripts/ci/fetch-submodules.sh`). To publish a versioned release, push a `vX.Y.Z` tag.
+Yuzu is kept as source only (its upstream repository was removed); Switch uses Eden.
+
+## Development
 
 ```
 cd launcher
 pip install -r requirements.txt pytest
-PYTHONPATH=. python -m emucore        # ejecutar
-PYTHONPATH=. python -m pytest -q      # pruebas
+PYTHONPATH=. python -m emucore        # run
+PYTHONPATH=. python -m pytest -q      # tests
 ```
 
-## Compilación y paquete único
+## Licenses and games
 
-`.github/workflows/build.yml` es el único workflow: compila el launcher (un solo `EmuCore.exe`) y
-cada emulador a su manera (MSBuild, CMake, vcpkg…) en trabajos paralelos, y el trabajo final los junta en
-**`EmuCore-Windows-x64.zip`**:
-
-```
-EmuCore.exe            <- interfaz unificada
-emulators/<id>/...     <- cada emulador, separado pero dentro del mismo paquete
-licenses/  BUILD-REPORT.txt
-```
-
-Si un emulador falla al compilar, el ZIP se genera igual y `BUILD-REPORT.txt` lo marca como `FALTA`.
-Los ZIP de GitHub no traen submódulos, así que el CI los descarga del repositorio original
-(`scripts/ci/fetch-submodules.sh`). Para publicar un release: crea un tag `vX.Y.Z`.
-Yuzu se mantiene solo como código fuente (su repositorio original fue retirado); Switch usa Eden.
-
-## Licencias y juegos
-
-El código de cada emulador mantiene su licencia original (ver su carpeta). EmuCore no incluye
-BIOS, claves, firmware ni juegos; debes aportar los tuyos, obtenidos legalmente.
-Azahar (sucesor mantenido de Citra) reemplaza a Citra: los submódulos de `citra-emu` ya no existen en GitHub.
+Each emulator's code keeps its original license (see its folder). EmuCore ships no BIOS files, keys,
+firmware or games; you must provide your own, obtained legally.
+Azahar (the maintained successor of Citra) replaces Citra: Citra's `citra-emu` submodules no longer exist on GitHub.

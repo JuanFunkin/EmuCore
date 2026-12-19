@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 
 from .catalog import EMULATORS
+from .i18n import tr
 from .config import Config
 
 
@@ -17,10 +18,10 @@ def build_command(cfg: Config, emu_id: str, rom: str | Path) -> list[str]:
     emu = EMULATORS[emu_id]
     exe = cfg.find_exe(emu_id)
     if exe is None:
-        raise LaunchError(
-            f"No se encontró el ejecutable de {emu.name}. Compílalo en emulators/{emu_id}/ "
-            "o indica la ruta en Configuración."
-        )
+        raise LaunchError(tr(
+            "No se encontró el ejecutable de {name}. Compílalo en emulators/{id}/ o indica la ruta en Configuración.",
+            name=emu.name, id=emu_id,
+        ))
     cmd: list[str] = [str(exe)]
     if emu.user_dir_flag:
         d = cfg.data_dir(emu_id)
@@ -47,4 +48,4 @@ def launch(cfg: Config, emu_id: str, rom: str | Path) -> subprocess.Popen:
     try:
         return subprocess.Popen(cmd, cwd=str(Path(cmd[0]).parent))
     except OSError as e:
-        raise LaunchError(f"No se pudo iniciar {cmd[0]}: {e}") from e
+        raise LaunchError(tr("No se pudo iniciar {exe}: {err}", exe=cmd[0], err=e)) from e

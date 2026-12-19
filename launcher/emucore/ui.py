@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
 from . import cemu_packs, mods
 from .catalog import EMULATORS, SYSTEMS
 from .config import Config, app_root
+from .i18n import LANGUAGES, tr
 from .launch import LaunchError, build_command, launch
 from .library import Game, scan
 
@@ -52,10 +53,10 @@ class ModsTab(QWidget):
         top = QFormLayout()
         self.kind = QComboBox()
         for k in emu.mods:
-            self.kind.addItem(k.label, k)
+            self.kind.addItem(tr(k.label), k)
         self.game_id = QLineEdit()
         self.id_label = QLabel()
-        top.addRow("Tipo:", self.kind)
+        top.addRow(tr("Tipo:"), self.kind)
         top.addRow(self.id_label, self.game_id)
         lay.addLayout(top)
         self.hint = QLabel(wordWrap=True)
@@ -64,8 +65,8 @@ class ModsTab(QWidget):
         self.items = QListWidget()
         lay.addWidget(self.items)
         row = QHBoxLayout()
-        for text, fn in (("Añadir carpeta…", self.add_dir), ("Añadir archivo/ZIP…", self.add_file),
-                         ("Eliminar", self.remove), ("Abrir carpeta", self.open)):
+        for text, fn in ((tr("Añadir carpeta…"), self.add_dir), (tr("Añadir archivo/ZIP…"), self.add_file),
+                         (tr("Eliminar"), self.remove), (tr("Abrir carpeta"), self.open)):
             b = QPushButton(text)
             b.clicked.connect(fn)
             row.addWidget(b)
@@ -83,10 +84,10 @@ class ModsTab(QWidget):
 
     def refresh(self):
         k = self.kind.currentData()
-        self.id_label.setText(k.needs_id + ":" if k.needs_id else "")
+        self.id_label.setText(tr(k.needs_id) + ":" if k.needs_id else "")
         self.id_label.setVisible(bool(k.needs_id))
         self.game_id.setVisible(bool(k.needs_id))
-        self.hint.setText(k.help)
+        self.hint.setText(tr(k.help) if k.help else "")
         self.items.clear()
         f = self._folder()
         if f:
@@ -96,7 +97,7 @@ class ModsTab(QWidget):
     def _need_folder(self) -> Path | None:
         f = self._folder()
         if f is None:
-            QMessageBox.warning(self, "EmuCore", "Escribe primero un identificador de juego válido.")
+            QMessageBox.warning(self, "EmuCore", tr("Escribe primero un identificador de juego válido."))
         return f
 
     def _add(self, src: str):
@@ -109,15 +110,15 @@ class ModsTab(QWidget):
             self.refresh()
 
     def add_dir(self):
-        self._add(QFileDialog.getExistingDirectory(self, "Carpeta del mod/textura"))
+        self._add(QFileDialog.getExistingDirectory(self, tr("Carpeta del mod/textura")))
 
     def add_file(self):
-        self._add(QFileDialog.getOpenFileName(self, "Archivo o ZIP")[0])
+        self._add(QFileDialog.getOpenFileName(self, tr("Archivo o ZIP"))[0])
 
     def remove(self):
         f, it = self._folder(), self.items.currentItem()
         if f and it:
-            if QMessageBox.question(self, "EmuCore", f"¿Eliminar {it.text()}?") == QMessageBox.Yes:
+            if QMessageBox.question(self, "EmuCore", tr("¿Eliminar {name}?", name=it.text())) == QMessageBox.Yes:
                 mods.remove_item(f, f / it.text().rstrip("/"))
                 self.refresh()
 
@@ -134,10 +135,10 @@ class GraphicPacksTab(QWidget):
         self.cfg = cfg
         lay = QVBoxLayout(self)
         row = QHBoxLayout()
-        self.filter = QLineEdit(placeholderText="Filtrar por nombre, ruta o Title ID…")
-        dl = QPushButton("Descargar paquetes gráficos")
+        self.filter = QLineEdit(placeholderText=tr("Filtrar por nombre, ruta o Title ID…"))
+        dl = QPushButton(tr("Descargar paquetes gráficos"))
         dl.clicked.connect(self.download)
-        op = QPushButton("Abrir carpeta")
+        op = QPushButton(tr("Abrir carpeta"))
         op.clicked.connect(lambda: open_folder(self.cfg.data_dir("cemu") / "graphicPacks"))
         row.addWidget(self.filter, 1)
         row.addWidget(dl)
@@ -165,8 +166,8 @@ class GraphicPacksTab(QWidget):
             it.setToolTip(p.description)
             self.list.addItem(it)
         self.list.blockSignals(False)
-        self.status.setText(f"{len(packs)} paquetes gráficos encontrados." if packs else
-                            "No hay paquetes gráficos. Usa «Descargar paquetes gráficos».")
+        self.status.setText(tr("{n} paquetes gráficos encontrados.", n=len(packs)) if packs else
+                            tr("No hay paquetes gráficos. Usa «Descargar paquetes gráficos»."))
 
     def apply_filter(self, text: str):
         t = text.lower().strip()
@@ -181,10 +182,10 @@ class GraphicPacksTab(QWidget):
         try:
             tag = cemu_packs.download_latest(self.cfg.data_dir("cemu"), self.status.setText)
         except Exception as e:  # red, JSON, ZIP…
-            QMessageBox.critical(self, "EmuCore", f"No se pudo descargar: {e}")
+            QMessageBox.critical(self, "EmuCore", tr("No se pudo descargar: {err}", err=e))
             return
         self.reload()
-        self.status.setText(f"Paquetes gráficos actualizados ({tag}).")
+        self.status.setText(tr("Paquetes gráficos actualizados ({tag}).", tag=tag))
 
 
 # --------------------------------------------------------------------------- ajustes por emulador
@@ -198,13 +199,13 @@ class EmulatorPage(QWidget):
         form = QFormLayout(general)
         self.exe = QLineEdit(cfg.exe_override(emu_id))
         found = cfg.find_exe(emu_id)
-        self.exe.setPlaceholderText(str(found) if found else "No encontrado — indica la ruta")
+        self.exe.setPlaceholderText(str(found) if found else tr("No encontrado — indica la ruta"))
         browse = QPushButton("…")
         browse.clicked.connect(self.browse)
         r = QHBoxLayout()
         r.addWidget(self.exe, 1)
         r.addWidget(browse)
-        form.addRow("Ejecutable:", r)
+        form.addRow(tr("Ejecutable:"), r)
         self.widgets: dict[str, QWidget] = {}
         for s in emu.settings:
             if s.kind == "bool":
@@ -217,25 +218,25 @@ class EmulatorPage(QWidget):
             else:
                 w = QLineEdit(str(cfg.get(emu_id, s.key) or ""))
             self.widgets[s.key] = w
-            form.addRow(s.label + ":", w)
+            form.addRow(tr(s.label) + ":", w)
         if emu.notes:
-            n = QLabel(emu.notes, wordWrap=True)
+            n = QLabel(tr(emu.notes), wordWrap=True)
             n.setObjectName("hint")
             form.addRow(n)
-        open_btn = QPushButton("Abrir carpeta de datos")
+        open_btn = QPushButton(tr("Abrir carpeta de datos"))
         open_btn.clicked.connect(lambda: open_folder(cfg.data_dir(emu_id)))
         form.addRow(open_btn)
-        tabs.addTab(general, "General")
+        tabs.addTab(general, tr("General"))
         if emu.graphic_packs:
-            tabs.addTab(GraphicPacksTab(cfg), "Paquetes gráficos")
+            tabs.addTab(GraphicPacksTab(cfg), tr("Paquetes gráficos"))
         if emu.mods:
-            tabs.addTab(ModsTab(cfg, emu_id), "Mods y texturas")
+            tabs.addTab(ModsTab(cfg, emu_id), tr("Mods y texturas"))
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.addWidget(tabs)
 
     def browse(self):
-        p, _ = QFileDialog.getOpenFileName(self, "Ejecutable del emulador")
+        p, _ = QFileDialog.getOpenFileName(self, tr("Ejecutable del emulador"))
         if p:
             self.exe.setText(p)
 
@@ -255,7 +256,7 @@ class SettingsDialog(QDialog):
     def __init__(self, cfg: Config, parent=None):
         super().__init__(parent)
         self.cfg = cfg
-        self.setWindowTitle("Configuración — EmuCore")
+        self.setWindowTitle(tr("Configuración — EmuCore"))
         self.resize(860, 560)
         lay = QHBoxLayout(self)
         self.nav = QListWidget()
@@ -267,9 +268,9 @@ class SettingsDialog(QDialog):
         right.addWidget(self.stack, 1)
         btns = QHBoxLayout()
         btns.addStretch(1)
-        ok = QPushButton("Guardar")
+        ok = QPushButton(tr("Guardar"))
         ok.setObjectName("primary")
-        cancel = QPushButton("Cancelar")
+        cancel = QPushButton(tr("Cancelar"))
         ok.clicked.connect(self.accept)
         cancel.clicked.connect(self.reject)
         btns.addWidget(cancel)
@@ -277,7 +278,7 @@ class SettingsDialog(QDialog):
         right.addLayout(btns)
         lay.addLayout(right, 1)
 
-        self.add_page("General", self._general())
+        self.add_page(tr("General"), self._general())
         self.pages: list[EmulatorPage] = []
         for emu_id, emu in EMULATORS.items():
             p = EmulatorPage(cfg, emu_id)
@@ -293,13 +294,13 @@ class SettingsDialog(QDialog):
     def _general(self) -> QWidget:
         w = QWidget()
         lay = QVBoxLayout(w)
-        lay.addWidget(QLabel("Carpetas de juegos"))
+        lay.addWidget(QLabel(tr("Carpetas de juegos")))
         self.dirs = QListWidget()
         self.dirs.addItems(self.cfg.rom_dirs)
         lay.addWidget(self.dirs, 1)
         row = QHBoxLayout()
-        add = QPushButton("Añadir carpeta…")
-        rem = QPushButton("Quitar")
+        add = QPushButton(tr("Añadir carpeta…"))
+        rem = QPushButton(tr("Quitar"))
         add.clicked.connect(self._add_dir)
         rem.clicked.connect(lambda: [self.dirs.takeItem(self.dirs.row(i)) for i in self.dirs.selectedItems()])
         row.addWidget(add)
@@ -307,6 +308,11 @@ class SettingsDialog(QDialog):
         row.addStretch(1)
         lay.addLayout(row)
         form = QFormLayout()
+        self.lang = QComboBox()
+        for code, name in LANGUAGES.items():
+            self.lang.addItem(name, code)
+        self.lang.setCurrentIndex(list(LANGUAGES).index(self.cfg.language))
+        form.addRow(tr("Idioma (se aplica al reiniciar)") + ":", self.lang)
         self.sys_boxes: dict[str, QComboBox] = {}
         for sid, s in SYSTEMS.items():
             if len(s.emulators) > 1:
@@ -315,17 +321,18 @@ class SettingsDialog(QDialog):
                     cb.addItem(EMULATORS[eid].name, eid)
                 cb.setCurrentIndex(s.emulators.index(self.cfg.emulator_for(sid)))
                 self.sys_boxes[sid] = cb
-                form.addRow(f"Emulador para {s.name}:", cb)
+                form.addRow(tr("Emulador para {system}:", system=s.name), cb)
         lay.addLayout(form)
         return w
 
     def _add_dir(self):
-        d = QFileDialog.getExistingDirectory(self, "Carpeta de juegos")
+        d = QFileDialog.getExistingDirectory(self, tr("Carpeta de juegos"))
         if d:
             self.dirs.addItem(d)
 
     def accept(self):
         self.cfg.data["rom_dirs"] = [self.dirs.item(i).text() for i in range(self.dirs.count())]
+        self.cfg.data["language"] = self.lang.currentData()
         for sid, cb in self.sys_boxes.items():
             self.cfg.set_emulator_for(sid, cb.currentData())
         for p in self.pages:
@@ -355,7 +362,7 @@ class MainWindow(QMainWindow):
         side.addWidget(logo)
         self.systems = QListWidget()
         self.systems.setFixedWidth(210)
-        self.systems.addItem("Todos los sistemas")
+        self.systems.addItem(tr("Todos los sistemas"))
         for s in SYSTEMS.values():
             self.systems.addItem(s.name)
         self.system_ids = [None] + list(SYSTEMS)
@@ -364,10 +371,10 @@ class MainWindow(QMainWindow):
 
         main = QVBoxLayout()
         bar = QHBoxLayout()
-        self.search = QLineEdit(placeholderText="Buscar juego…")
-        rescan = QPushButton("Actualizar biblioteca")
-        sett = QPushButton("Configuración")
-        play = QPushButton("Jugar")
+        self.search = QLineEdit(placeholderText=tr("Buscar juego…"))
+        rescan = QPushButton(tr("Actualizar biblioteca"))
+        sett = QPushButton(tr("Configuración"))
+        play = QPushButton(tr("Jugar"))
         play.setObjectName("primary")
         rescan.clicked.connect(self.rescan)
         sett.clicked.connect(self.open_settings)
@@ -376,7 +383,7 @@ class MainWindow(QMainWindow):
             bar.addWidget(w, 1 if w is self.search else 0)
         main.addLayout(bar)
         self.table = QTableWidget(0, 3)
-        self.table.setHorizontalHeaderLabels(["Juego", "Sistema", "Emulador"])
+        self.table.setHorizontalHeaderLabels([tr("Juego"), tr("Sistema"), tr("Emulador")])
         self.table.horizontalHeader().setStretchLastSection(True)
         self.table.setColumnWidth(0, 480)
         self.table.setColumnWidth(1, 160)
@@ -412,9 +419,9 @@ class MainWindow(QMainWindow):
                     it.setData(Qt.UserRole, g)
                 self.table.setItem(r, c, it)
         if not self.cfg.rom_dirs:
-            self.status.setText("Añade tus carpetas de juegos en Configuración > General.")
+            self.status.setText(tr("Añade tus carpetas de juegos en Configuración > General."))
         else:
-            self.status.setText(f"{len(shown)} de {len(self.games)} juegos")
+            self.status.setText(tr("{n} de {total} juegos", n=len(shown), total=len(self.games)))
 
     def open_settings(self):
         SettingsDialog(self.cfg, self).exec()
@@ -427,6 +434,6 @@ class MainWindow(QMainWindow):
         g: Game = self.table.item(row, 0).data(Qt.UserRole)
         try:
             self.procs.append(launch(self.cfg, self.cfg.emulator_for(g.system_id), g.path))
-            self.status.setText(f"Iniciando {g.title}…")
+            self.status.setText(tr("Iniciando {title}…", title=g.title))
         except LaunchError as e:
             QMessageBox.warning(self, "EmuCore", str(e))

@@ -33,6 +33,7 @@ class Config:
             "emulator_paths": {},
             "system_emulator": {},
             "emulators": {},
+            "language": "auto",   # auto | es | en
         }
         self.load()
 
@@ -47,6 +48,10 @@ class Config:
         tmp = self.path.with_suffix(".tmp")
         tmp.write_text(json.dumps(self.data, indent=2, ensure_ascii=False), encoding="utf-8")
         tmp.replace(self.path)
+
+    @property
+    def language(self) -> str:
+        return self.data.get("language") if self.data.get("language") in ("auto", "es", "en") else "auto"
 
     # --- ROMs ---
     @property

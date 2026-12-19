@@ -109,3 +109,28 @@ def test_mods_paths_and_safety(tmp_path):
         mods.add_item(f, bad)
     mods.remove_item(f, dest)
     assert not dest.exists()
+
+
+def test_english_translations_complete(cfg):
+    """Todo texto visible del catálogo y de la interfaz debe tener traducción al inglés."""
+    from emucore import i18n
+    texts = set()
+    for e in EMULATORS.values():
+        texts.update(s.label for s in e.settings)
+        texts.update(k.label for k in e.mods)
+        texts.update(k.help for k in e.mods if k.help)
+        texts.update(k.needs_id for k in e.mods if k.needs_id)
+        if e.notes:
+            texts.add(e.notes)
+    missing = sorted(t for t in texts if t not in i18n.EN)
+    assert not missing, missing
+
+
+def test_language_switch():
+    from emucore import i18n
+    i18n.set_language("en")
+    assert i18n.tr("Jugar") == "Play"
+    assert i18n.tr("{n} de {total} juegos", n=1, total=2) == "1 of 2 games"
+    i18n.set_language("es")
+    assert i18n.tr("Jugar") == "Jugar"
+    assert i18n.resolve("auto") in ("es", "en")
