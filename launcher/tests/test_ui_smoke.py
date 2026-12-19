@@ -10,6 +10,8 @@ from emucore.ui import STYLE, MainWindow, SettingsDialog
 
 
 def test_ui_builds(tmp_path, monkeypatch):
+    from emucore import online
+    monkeypatch.setattr(online, "fetch", lambda *a, **k: None)   # sin red en pruebas
     monkeypatch.setenv("EMUCORE_HOME", str(tmp_path))
     (tmp_path / "roms").mkdir()
     (tmp_path / "roms" / "Mario.sfc").write_text("")
@@ -18,7 +20,7 @@ def test_ui_builds(tmp_path, monkeypatch):
     app = QApplication.instance() or QApplication([])
     app.setStyleSheet(STYLE)
     w = MainWindow(cfg)
-    assert w.table.rowCount() == 1
+    assert w.grid.count() == 1
     dlg = SettingsDialog(cfg, w)
     assert dlg.nav.count() == 1 + len(EMULATORS)
     dlg.accept()

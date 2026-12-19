@@ -3,8 +3,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QUrl
-from PySide6.QtGui import QDesktopServices, QIcon
+from PySide6.QtCore import QSize, Qt, QThread, QUrl, Signal
+from PySide6.QtGui import QColor, QDesktopServices, QFont, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QAbstractItemView, QCheckBox, QComboBox, QDialog, QFileDialog, QFormLayout, QHBoxLayout,
     QLabel, QLineEdit, QListWidget, QListWidgetItem, QMainWindow, QMessageBox, QPushButton,
@@ -16,7 +16,7 @@ from .catalog import EMULATORS, SYSTEMS
 from .config import Config, app_root
 from .i18n import LANGUAGES, tr
 from .launch import LaunchError, build_command, launch
-from .library import Game, scan
+from .library import Enricher, Game, game_for_file, scan
 
 ASSETS = Path(__file__).parent / "assets"
 
@@ -342,6 +342,70 @@ class SettingsDialog(QDialog):
 
 
 # --------------------------------------------------------------------------- ventana principal
+
+SYSTEM_COLORS = {"nes": "#c0392b", "snes": "#6c5ce7", "n64": "#27ae60", "gc": "#8e44ad", "wii": "#00b4ff",
+                 "nds": "#7f8c8d", "3ds": "#e67e22", "wiiu": "#2980b9", "switch": "#e60012"}
+ICON = QSize(150, 150)
+
+
+def placeholder(game: Game) -> QPixmap:
+    pm = QPixmap(ICON)
+    pm.fill(QColor(SYSTEM_COLORS.get(game.system_id, "#2b3cff")))
+    p = QPainter(pm)
+    p.setPen(QColor("white"))
+    f = QFont()
+    f.setBold(True)
+    f.setPointSize(26)
+    p.setFont(f)
+    p.drawText(pm.rect(), Qt.AlignCenter, (game.title[:2] or "?").upper())
+    p.end()
+    return pm
+
+
+def cover_icon(game: Game) -> QIcon:
+    if game.cover:
+        pm = QPixmap(str(game.cover))
+        if not pm.isNull():
+            canvas = QPixmap(ICON)
+            canvas.fill(QColor("#12121f"))
+            scaled = pm.scaled(ICON, Qt.KeepAspectRatio, Qt.FastTransformation if pm.width() <= 64 else Qt.SmoothTransformation)
+            p = QPainter(canvas)
+            p.drawPixmap((ICON.width() - scaled.width()) // 2, (ICON.height() - scaled.height()) // 2, scaled)
+            p.end()
+            return QIcon(canvas)
+    return QIcon(placeholder(game))
+
+
+class EnrichWorker(QThread):
+    """Lee nombres/IDs y descarga carátulas en segundo plano sin congelar la interfaz."""
+    updated = Signal(object)
+    progress = Signal(int, int)
+
+    def __init__(self, games: list[Game]):
+        super().__init__()
+        self.games = games
+        self._stop = False
+
+    def stop(self):
+        self._stop = True
+
+    def run(self):
+        en = Enricher()
+        if any(g.system_id == "switch" for g in self.games):
+            en.switch.ensure()
+        total = len(self.games)
+        for i, g in enumerate(self.games):
+            if self._stop:
+                break
+            try:
+                en.enrich(g)
+            except Exception:  # un archivo corrupto no debe detener el resto
+                pass
+            self.updated.emit(g)
+            self.progress.emit(i + 1, total)
+        en.save()
+
+
 class MainWindow(QMainWindow):
     def __init__(self, cfg: Config):
         super().__init__()
@@ -372,6 +436,8 @@ class MainWindow(QMainWindow):
         main = QVBoxLayout()
         bar = QHBoxLayout()
         self.search = QLineEdit(placeholderText=tr("Buscar juego…"))
+        open_btn = QPushButton(tr("Abrir juego…"))
+        open_btn.clicked.connect(self.open_game)
         rescan = QPushButton(tr("Actualizar biblioteca"))
         sett = QPushButton(tr("Configuración"))
         play = QPushButton(tr("Jugar"))
@@ -379,19 +445,20 @@ class MainWindow(QMainWindow):
         rescan.clicked.connect(self.rescan)
         sett.clicked.connect(self.open_settings)
         play.clicked.connect(self.play_selected)
-        for w in (self.search, rescan, sett, play):
+        for w in (self.search, open_btn, rescan, sett, play):
             bar.addWidget(w, 1 if w is self.search else 0)
         main.addLayout(bar)
-        self.table = QTableWidget(0, 3)
-        self.table.setHorizontalHeaderLabels([tr("Juego"), tr("Sistema"), tr("Emulador")])
-        self.table.horizontalHeader().setStretchLastSection(True)
-        self.table.setColumnWidth(0, 480)
-        self.table.setColumnWidth(1, 160)
-        self.table.verticalHeader().hide()
-        self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
-        self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
-        self.table.doubleClicked.connect(self.play_selected)
-        main.addWidget(self.table, 1)
+        self.grid = QListWidget()
+        self.grid.setViewMode(QListWidget.IconMode)
+        self.grid.setIconSize(ICON)
+        self.grid.setGridSize(QSize(ICON.width() + 30, ICON.height() + 64))
+        self.grid.setResizeMode(QListWidget.Adjust)
+        self.grid.setMovement(QListWidget.Static)
+        self.grid.setWordWrap(True)
+        self.grid.setSpacing(6)
+        self.grid.setUniformItemSizes(True)
+        self.grid.itemDoubleClicked.connect(self.play_selected)
+        main.addWidget(self.grid, 1)
         self.status = QLabel()
         self.status.setObjectName("hint")
         main.addWidget(self.status)
@@ -403,21 +470,42 @@ class MainWindow(QMainWindow):
         self.rescan()
 
     def rescan(self):
+        if getattr(self, "worker", None) and self.worker.isRunning():
+            self.worker.stop()
+            self.worker.wait(3000)
         self.games = scan(self.cfg.rom_dirs)
         self.refresh()
+        if self.games:
+            self.worker = EnrichWorker(self.games)
+            self.worker.updated.connect(self.on_game_updated)
+            self.worker.progress.connect(self.on_progress)
+            self.worker.finished.connect(lambda: self.refresh(keep=True))
+            self.worker.start()
 
-    def refresh(self, *_):
+    def on_progress(self, done: int, total: int):
+        self.status.setText(tr("Leyendo juegos… {done}/{total}", done=done, total=total))
+
+    def on_game_updated(self, g: Game):
+        it = self.items.get(g.path)
+        if it is not None:
+            it.setText(g.title)
+            it.setIcon(cover_icon(g))
+            it.setToolTip(f"{g.title}\n{g.path}")
+
+    def refresh(self, *_, keep: bool = False):
         sid = self.system_ids[max(self.systems.currentRow(), 0)]
         q = self.search.text().lower().strip()
         shown = [g for g in self.games if (sid is None or g.system_id == sid) and q in g.title.lower()]
-        self.table.setRowCount(len(shown))
-        for r, g in enumerate(shown):
+        self.grid.clear()
+        self.items = {}
+        for g in shown:
             emu = EMULATORS[self.cfg.emulator_for(g.system_id)]
-            for c, text in enumerate((g.title, SYSTEMS[g.system_id].name, emu.name)):
-                it = QTableWidgetItem(text)
-                if c == 0:
-                    it.setData(Qt.UserRole, g)
-                self.table.setItem(r, c, it)
+            it = QListWidgetItem(cover_icon(g), g.title)
+            it.setData(Qt.UserRole, g)
+            it.setToolTip(f"{g.title}\n{SYSTEMS[g.system_id].name} · {emu.name}\n{g.path}")
+            it.setTextAlignment(Qt.AlignHCenter | Qt.AlignTop)
+            self.grid.addItem(it)
+            self.items[g.path] = it
         if not self.cfg.rom_dirs:
             self.status.setText(tr("Añade tus carpetas de juegos en Configuración > General."))
         else:
@@ -427,13 +515,34 @@ class MainWindow(QMainWindow):
         SettingsDialog(self.cfg, self).exec()
         self.rescan()
 
-    def play_selected(self, *_):
-        row = self.table.currentRow()
-        if row < 0:
+    def open_game(self):
+        exts = " ".join(f"*{e}" for sysd in SYSTEMS.values() for e in sysd.exts)
+        filters = [tr("Todos los juegos compatibles") + f" ({exts})"]
+        filters += [f"{sysd.name} ({' '.join('*' + e for e in sysd.exts)})" for sysd in SYSTEMS.values()]
+        path, _ = QFileDialog.getOpenFileName(self, tr("Abrir juego…"), "", ";;".join(filters))
+        if not path:
             return
-        g: Game = self.table.item(row, 0).data(Qt.UserRole)
+        g = game_for_file(path)
+        if g is None:
+            QMessageBox.warning(self, "EmuCore", tr("Formato de archivo no compatible: {name}", name=Path(path).name))
+            return
+        self.start(g)
+
+    def play_selected(self, *_):
+        it = self.grid.currentItem()
+        if it is not None:
+            self.start(it.data(Qt.UserRole))
+
+    def start(self, g: Game):
         try:
             self.procs.append(launch(self.cfg, self.cfg.emulator_for(g.system_id), g.path))
             self.status.setText(tr("Iniciando {title}…", title=g.title))
         except LaunchError as e:
             QMessageBox.warning(self, "EmuCore", str(e))
+
+    def closeEvent(self, e):
+        w = getattr(self, "worker", None)
+        if w and w.isRunning():
+            w.stop()
+            w.wait(3000)
+        super().closeEvent(e)

@@ -145,11 +145,11 @@ SYSTEMS: dict[str, System] = {s.id: s for s in (
     System("snes", "Super Nintendo", (".sfc", ".smc", ".swc", ".fig"), ("snes9x",)),
     System("n64", "Nintendo 64", (".z64", ".n64", ".v64", ".ndd"), ("project64",)),
     System("gc", "GameCube", (".gcm", ".gcz", ".ciso", ".iso"), ("dolphin",)),
-    System("wii", "Wii", (".wbfs", ".rvz", ".wad", ".dol"), ("dolphin",)),
+    System("wii", "Wii", (".wbfs", ".rvz", ".wad"), ("dolphin",)),
     System("nds", "Nintendo DS", (".nds", ".dsi", ".srl"), ("melonds",)),
     System("3ds", "Nintendo 3DS", (".3ds", ".cci", ".cxi", ".cia", ".3dsx"), ("azahar",)),
-    System("wiiu", "Wii U", (".wua", ".wud", ".wux", ".rpx"), ("cemu",)),
-    System("switch", "Nintendo Switch", (".nsp", ".xci", ".nro", ".nca"), ("eden", "yuzu")),
+    System("wiiu", "Wii U", (".wua", ".wud", ".wux"), ("cemu",)),
+    System("switch", "Nintendo Switch", (".nsp", ".xci", ".nro"), ("eden", "yuzu")),
 )}
 
 
