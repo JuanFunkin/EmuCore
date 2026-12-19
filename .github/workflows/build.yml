@@ -248,40 +248,69 @@ jobs:
           (cd out && 7z a -tzip -mx=3 -bso0 -bsp0 "../emu-melonds.zip" emulators)
           gh release upload "$STAGE" emu-melonds.zip --repo "${{ github.repository }}" --clobber
 
-  citra:
-    name: Citra (weihuoya, mejor esfuerzo)
+  azahar:
+    name: Azahar (3DS)
     needs: prepare
     runs-on: windows-2022
     continue-on-error: true
-    timeout-minutes: 240
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
-            emulators/citra
+            emulators/azahar
             scripts
       - name: Traer submódulos (los ZIP de GitHub no los incluyen)
         shell: bash
-        run: bash scripts/ci/fetch-submodules.sh https://github.com/weihuoya/citra emulators/citra
-      - name: Compilar (CMake, Qt y SDL2 incluidos)
+        run: bash scripts/ci/fetch-submodules.sh https://github.com/azahar-emu/azahar emulators/azahar
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Herramientas
+        shell: bash
+        run: choco install ninja wget -y --no-progress
+      - name: vcpkg para FFmpeg (receta de Azahar)
+        shell: pwsh
+        run: |
+          cd C:\vcpkg
+          git fetch --unshallow 2>$null
+          git checkout 5087d22fd76fe1844ca492866055dea3c34e7f52
+          git fetch --depth 1 origin 74f5ea45ca78988784b810ad9bbb148ea7ff76d8
+          git checkout FETCH_HEAD -- ports/dav1d
+          (Get-Content ports\x264\portfile.cmake) -replace 'GITLAB_URL https://code.videolan.org/', 'GITLAB_URL https://code.videolan.org' | Set-Content ports\x264\portfile.cmake
+          .\bootstrap-vcpkg.bat -disableMetrics
+      - name: Compilar FFmpeg
         shell: bash
         run: |
-          cmake -S emulators/citra -B build/citra -G "Visual Studio 17 2022" -A x64 \
-            -DCITRA_USE_BUNDLED_QT=1 -DCITRA_USE_BUNDLED_SDL2=1 -DENABLE_FFMPEG_VIDEO_DUMPER=OFF \
-            -DCITRA_TESTS=OFF -DENABLE_COMPATIBILITY_LIST_DOWNLOAD=OFF -DUSE_DISCORD_PRESENCE=OFF
-          cmake --build build/citra --config Release --parallel
+          for i in 1 2 3; do
+            C:/vcpkg/vcpkg install "ffmpeg[avcodec,avfilter,avformat,swresample,aom,dav1d,mp3lame,opus,snappy,soxr,theora,vorbis,vpx,vulkan,x264,x265]:x64-windows-release" && break
+            [ $i = 3 ] && exit 1; sleep 30
+          done
+      - name: Vulkan SDK
+        shell: bash
+        run: |
+          wget -q https://sdk.lunarg.com/sdk/download/1.4.304.1/windows/VulkanSDK-1.4.304.1-Installer.exe -O "$RUNNER_TEMP/vulkan.exe"
+          "$RUNNER_TEMP/vulkan.exe" --accept-licenses --default-answer --confirm-command install
+      - name: Compilar (CMake + Ninja, como el CI de Azahar)
+        shell: bash
+        working-directory: emulators/azahar
+        run: |
+          mkdir build && cd build
+          cmake .. -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake \
+            -DVCPKG_TARGET_TRIPLET=x64-windows-release -DENABLE_TESTS=OFF
+          ninja
+          ninja bundle
       - name: Recoger resultado
         shell: bash
         env:
           ONLY_EXE: "0"
-        run: bash scripts/ci/collect.sh citra "citra-qt.exe" build/citra
+        run: bash scripts/ci/collect.sh azahar "azahar.exe" emulators/azahar/build/bundle
       - name: Subir al release temporal
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          (cd out && 7z a -tzip -mx=3 -bso0 -bsp0 "../emu-citra.zip" emulators)
-          gh release upload "$STAGE" emu-citra.zip --repo "${{ github.repository }}" --clobber
+          (cd out && 7z a -tzip -mx=3 -bso0 -bsp0 "../emu-azahar.zip" emulators)
+          gh release upload "$STAGE" emu-azahar.zip --repo "${{ github.repository }}" --clobber
 
   cemu:
     name: Cemu
@@ -390,7 +419,7 @@ jobs:
 
   package:
     name: Empaquetar EmuCore.zip
-    needs: [launcher, nes, snes9x, project64, dolphin, melonds, citra, cemu, eden]
+    needs: [launcher, nes, snes9x, project64, dolphin, melonds, azahar, cemu, eden]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     env:
@@ -412,7 +441,7 @@ jobs:
       - name: Armar el paquete
         run: |
           cp dl/EmuCore.exe stage/ || { echo "::error::Falta EmuCore.exe"; exit 1; }
-          for e in nes snes9x project64 dolphin melonds citra cemu eden; do
+          for e in nes snes9x project64 dolphin melonds azahar cemu eden; do
             if [ -f "dl/emu-$e.zip" ]; then
               unzip -q "dl/emu-$e.zip" -d "stage" && echo "OK      $e" >> stage/BUILD-REPORT.txt
             else

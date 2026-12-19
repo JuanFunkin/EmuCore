@@ -1,4 +1,4 @@
-"""Gestión de mods y texturas personalizadas (Dolphin, Citra, Eden/Yuzu)."""
+"""Gestión de mods y texturas personalizadas (Dolphin, Azahar, Eden/Yuzu)."""
 from __future__ import annotations
 
 import re

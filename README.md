@@ -4,7 +4,7 @@
 
 Un solo frontend para jugar desde **NES hasta Nintendo Switch**, con una sección de
 configuración independiente por emulador (paquetes gráficos de Cemu, texturas y mods de
-Dolphin / Citra / Eden, etc.).
+Dolphin / Azahar / Eden, etc.).
 
 | Sistema | Emulador | Extras en EmuCore |
 |---|---|---|
@@ -13,7 +13,7 @@ Dolphin / Citra / Eden, etc.).
 | Nintendo 64 | `emulators/project64` | — |
 | GameCube / Wii | `emulators/dolphin` | texturas personalizadas, mods gráficos, Riivolution, parches |
 | Nintendo DS | `emulators/melonds` | — |
-| Nintendo 3DS | `emulators/citra` | texturas personalizadas, mods, volcado de texturas |
+| Nintendo 3DS | `emulators/azahar` | texturas personalizadas, mods, volcado de texturas |
 | Wii U | `emulators/cemu` | gestor y descargador de paquetes gráficos |
 | Switch | `emulators/eden` (+ `yuzu` alterno) | mods romfs / exefs / cheats |
 
@@ -37,7 +37,7 @@ EmuCore/
 
 El launcher busca los ejecutables en `emulators/<id>/` (hasta 3 niveles) o usa la ruta que
 indiques en *Configuración*. Los datos de usuario (mods, texturas, paquetes gráficos) van en
-`<emulador>/portable` (Cemu), `<emulador>/user` (Citra, Eden, Yuzu) o `%APPDATA%/EmuCore/data/<id>` (Dolphin, vía `-u`).
+`<emulador>/portable` (Cemu), `<emulador>/user` (Azahar, Eden, Yuzu) o `%APPDATA%/EmuCore/data/<id>` (Dolphin, vía `-u`).
 
 ## Desarrollo
 
@@ -69,4 +69,4 @@ Yuzu se mantiene solo como código fuente (su repositorio original fue retirado)
 
 El código de cada emulador mantiene su licencia original (ver su carpeta). EmuCore no incluye
 BIOS, claves, firmware ni juegos; debes aportar los tuyos, obtenidos legalmente.
-Citra proviene del fork `weihuoya/citra`; el proyecto original fue retirado.
+Azahar (sucesor mantenido de Citra) reemplaza a Citra: los submódulos de `citra-emu` ya no existen en GitHub.

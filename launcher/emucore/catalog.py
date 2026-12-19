@@ -101,15 +101,16 @@ EMULATORS: dict[str, Emulator] = {e.id: e for e in (
         settings=(FULLSCREEN("-f"), EXTRA),
     ),
     Emulator(
-        "citra", "Citra (Nintendo 3DS)", ("citra-qt", "citra-qt.exe", "citra", "citra.exe"),
+        "azahar", "Azahar (Nintendo 3DS)", ("azahar.exe", "azahar", "azahar-qt", "azahar.AppImage"),
         portable_dir="user",
-        settings=(EXTRA,),
+        settings=(FULLSCREEN("-f"), EXTRA),
         mods=(
             ModKind("textures", "Texturas personalizadas", "load/textures/{game_id}", "Title ID (16 hex)",
-                    "Activa «Use custom textures» en Emulación > Configurar > Gráficos."),
+                    "Activa «Usar texturas personalizadas» en Emulación > Configurar > Mejoras."),
             ModKind("mods", "Mods (romfs / exefs)", "load/mods/{game_id}", "Title ID (16 hex)"),
             ModKind("dump", "Texturas volcadas", "dump/textures/{game_id}", "Title ID (16 hex)"),
         ),
+        notes="Azahar es el sucesor mantenido de Citra.",
     ),
     Emulator(
         "cemu", "Cemu (Wii U)", ("Cemu.exe", "Cemu", "cemu", "Cemu.AppImage"),
@@ -146,7 +147,7 @@ SYSTEMS: dict[str, System] = {s.id: s for s in (
     System("gc", "GameCube", (".gcm", ".gcz", ".ciso", ".iso"), ("dolphin",)),
     System("wii", "Wii", (".wbfs", ".rvz", ".wad", ".dol"), ("dolphin",)),
     System("nds", "Nintendo DS", (".nds", ".dsi", ".srl"), ("melonds",)),
-    System("3ds", "Nintendo 3DS", (".3ds", ".cci", ".cxi", ".cia", ".3dsx"), ("citra",)),
+    System("3ds", "Nintendo 3DS", (".3ds", ".cci", ".cxi", ".cia", ".3dsx"), ("azahar",)),
     System("wiiu", "Wii U", (".wua", ".wud", ".wux", ".rpx"), ("cemu",)),
     System("switch", "Nintendo Switch", (".nsp", ".xci", ".nro", ".nca"), ("eden", "yuzu")),
 )}

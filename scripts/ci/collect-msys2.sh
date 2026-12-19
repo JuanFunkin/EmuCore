@@ -7,6 +7,14 @@ id=$1; exe=$2; root=$3
 bash "$(dirname "$0")/collect.sh" "$id" "$exe" "$root"
 dest="out/emulators/$id"
 target="$dest/$(basename "$(find "$dest" -maxdepth 1 -iname "$exe" | head -1)")"
+# Qt precompilado que descarga CMake (FetchContent), p. ej. el de Snes9x
+for q in $(find "$root" -maxdepth 3 -type d -name 'qt6-mingw-clang-bin-src' 2>/dev/null); do
+  find "$q" -path '*bin/*' -name 'Qt6*.dll' -exec cp -n {} "$dest/" \;
+  for plug in platforms styles imageformats iconengines; do
+    d=$(find "$q" -type d -path "*plugins/$plug" | head -1)
+    [ -n "$d" ] && mkdir -p "$dest/$plug" && cp -n "$d"/*.dll "$dest/$plug/" 2>/dev/null || true
+  done
+done
 if command -v windeployqt6 >/dev/null; then
   windeployqt6 --release --no-translations "$target" || echo "::warning::windeployqt6 falló"
 fi
