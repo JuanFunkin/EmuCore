@@ -403,6 +403,8 @@ jobs:
       - name: Compilar (CMake + Ninja)
         shell: msys2 {0}
         run: |
+          # el FFmpeg de Eden se compila con `gmake` desde cmd.exe; en MSYS2 solo existe `make`
+          cp /usr/bin/make.exe /usr/bin/gmake.exe
           cmake -S emulators/eden -B build/eden -G Ninja -DCMAKE_BUILD_TYPE=Release \
             -DYUZU_TESTS=OFF -DYUZU_USE_BUNDLED_QT=OFF -DENABLE_UPDATE_CHECKER=OFF
           cmake --build build/eden --parallel
