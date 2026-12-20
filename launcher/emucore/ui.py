@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (
     QScrollArea, QTabWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
-from . import addons, cemu_packs, controls, mods, settingsdb
+from . import addons, cemu_packs, controls, mods, settingsdb, switch_setup
 from .catalog import EMULATORS, SYSTEMS
 from .config import Config, app_root
 from .i18n import LANGUAGES, tr
@@ -492,7 +492,41 @@ class AdvancedTab(QWidget):
         settingsdb.save(self.emu_id, self.cfg.data_dir(self.emu_id), changes)
 
 
-class EmulatorPage(QWidget):
+class _SwitchSetupMixin:
+    def refresh_switch_status(self):
+        d = self.cfg.data_dir(self.emu_id)
+        k = switch_setup.keys_status(d)
+        self.keys_lbl.setText(tr("Keys instaladas: {k}", k=k) if k else tr("Keys: no instaladas"))
+        n = switch_setup.firmware_status(d)
+        self.fw_lbl.setText(tr("Firmware: {n} archivos instalados", n=n) if n else tr("Firmware: no instalado"))
+
+    def add_keys(self):
+        f, _ = QFileDialog.getOpenFileName(self, tr("Archivo de keys"), "", "Keys (*.keys);;" + tr("Todos los archivos") + " (*)")
+        if f:
+            done = switch_setup.install_keys(self.cfg.data_dir(self.emu_id), Path(f))
+            QMessageBox.information(self, "EmuCore", tr("Instalado: {n}", n=", ".join(done) or "—"))
+            self.refresh_switch_status()
+
+    def add_firmware(self):
+        box = QMessageBox(self)
+        box.setText(tr("¿El firmware está en una carpeta o en un .zip?"))
+        z = box.addButton(".zip", QMessageBox.AcceptRole)
+        d = box.addButton(tr("Carpeta…"), QMessageBox.AcceptRole)
+        box.addButton(tr("Cancelar"), QMessageBox.RejectRole)
+        box.exec()
+        if box.clickedButton() is z:
+            p, _ = QFileDialog.getOpenFileName(self, tr("Firmware"), "", "ZIP (*.zip)")
+        elif box.clickedButton() is d:
+            p = QFileDialog.getExistingDirectory(self, tr("Carpeta del firmware"))
+        else:
+            return
+        if p:
+            n = switch_setup.install_firmware(self.cfg.data_dir(self.emu_id), Path(p))
+            QMessageBox.information(self, "EmuCore", tr("Archivos de firmware copiados: {n}", n=n))
+            self.refresh_switch_status()
+
+
+class EmulatorPage(_SwitchSetupMixin, QWidget):
     def __init__(self, cfg: Config, emu_id: str):
         super().__init__()
         self.cfg, self.emu_id = cfg, emu_id
@@ -531,6 +565,18 @@ class EmulatorPage(QWidget):
         open_btn = QPushButton(tr("Abrir carpeta de datos"))
         open_btn.clicked.connect(lambda: open_folder(cfg.data_dir(emu_id)))
         form.addRow(open_btn)
+        if emu_id in ("eden", "yuzu"):
+            box = QGroupBox(tr("Keys y firmware"))
+            bl = QVBoxLayout(box)
+            self.keys_lbl, self.fw_lbl = QLabel(), QLabel()
+            kb = QPushButton(tr("Agregar keys (prod.keys / title.keys)…"))
+            fb = QPushButton(tr("Instalar firmware (carpeta o .zip)…"))
+            kb.clicked.connect(self.add_keys)
+            fb.clicked.connect(self.add_firmware)
+            for w in (kb, self.keys_lbl, fb, self.fw_lbl):
+                bl.addWidget(w)
+            form.addRow(box)
+            self.refresh_switch_status()
         tabs.addTab(general, tr("General"))
         self.ctl = None
         self.adv = AdvancedTab(cfg, emu_id) if settingsdb.files_for(emu_id, cfg.data_dir(emu_id)) else None

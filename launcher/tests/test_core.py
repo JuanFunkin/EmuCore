@@ -163,3 +163,14 @@ def test_controls_all_emulators(tmp_path):
         d = tmp_path / emu
         v = c.load(emu, d); v[key] = val; c.save(emu, d, v)
         assert c.load(emu, d)[key] == val
+
+
+def test_switch_setup(tmp_path):
+    import zipfile
+    from emucore import switch_setup as ss
+    k = tmp_path / "prod.keys"; k.write_text("master_key_00 = 00")
+    assert ss.install_keys(tmp_path / "d", k) == ["prod.keys"]
+    z = tmp_path / "fw.zip"
+    with zipfile.ZipFile(z, "w") as f:
+        f.writestr("a.nca", b"1"); f.writestr("sub/b.cnmt.nca", b"2"); f.writestr("x.txt", b"3")
+    assert ss.install_firmware(tmp_path / "d", z) == 2 and ss.firmware_status(tmp_path / "d") == 2
