@@ -102,7 +102,7 @@ EMULATORS: dict[str, Emulator] = {e.id: e for e in (
     ),
     Emulator(
         "azahar", "Azahar (Nintendo 3DS)", ("azahar.exe", "azahar", "azahar-qt", "azahar.AppImage"),
-        portable_dir="user",
+        portable_dir="portable",
         settings=(FULLSCREEN("-f"), EXTRA),
         mods=(
             ModKind("textures", "Texturas personalizadas", "load/textures/{game_id}", "Title ID (16 hex)",
@@ -148,7 +148,7 @@ SYSTEMS: dict[str, System] = {s.id: s for s in (
     System("wii", "Wii", (".wbfs", ".rvz", ".wad"), ("dolphin",)),
     System("nds", "Nintendo DS", (".nds", ".dsi", ".srl"), ("melonds",)),
     System("3ds", "Nintendo 3DS", (".3ds", ".cci", ".cxi", ".cia", ".3dsx"), ("azahar",)),
-    System("wiiu", "Wii U", (".wua", ".wud", ".wux"), ("cemu",)),
+    System("wiiu", "Wii U", (".wua", ".wud", ".wux", ".wuhb", ".rpx"), ("cemu",)),
     System("switch", "Nintendo Switch", (".nsp", ".xci", ".nro"), ("eden", "yuzu")),
 )}
 

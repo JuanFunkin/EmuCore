@@ -137,12 +137,67 @@ FILES: dict[str, tuple[str, str, bool]] = {
 TRUE = {"true", "1", "yes", "on"}
 
 
+def _ch(*pairs):
+    return tuple((str(v), l) for v, l in pairs)
+
+
+# Friendly names / choices for Dolphin's most used options: (section, key) -> (label, default, choices)
+DOLPHIN_NICE = {
+    ("Core", "GFXBackend"): ("Graphics backend", "", _ch(("", "Auto"), ("Vulkan", "Vulkan"), ("D3D12", "Direct3D 12"), ("D3D", "Direct3D 11"), ("OGL", "OpenGL"), ("Software Renderer", "Software"))),
+    ("Core", "CPUCore"): ("CPU emulation engine", "1", _ch((1, "JIT Recompiler (fast)"), (4, "Cached Interpreter"), (0, "Interpreter (slow)"), (5, "JIT ARM64"))),
+    ("Core", "OverclockEnable"): ("Enable CPU overclock", "false", ()),
+    ("Core", "Overclock"): ("CPU clock speed (1.0 = 100%)", "1", ()),
+    ("Core", "Fastmem"): ("Fastmem", "true", ()),
+    ("Core", "SyncOnSkipIdle"): ("Skip idle sync", "true", ()),
+    ("Core", "MMU"): ("Enable MMU (accurate, slower)", "false", ()),
+    ("Core", "CPUThread"): ("Dual core (faster)", "true", ()),
+    ("Core", "AudioStretch"): ("Audio stretching", "false", ()),
+    ("DSP", "Backend"): ("Audio backend", "", _ch(("", "Auto"), ("Cubeb", "Cubeb"), ("WASAPI (Exclusive Mode)", "WASAPI"), ("No audio output", "None"))),
+    ("DSP", "Volume"): ("Volume (0-100)", "100", ()),
+    ("Display", "Fullscreen"): ("Start in fullscreen", "false", ()),
+    ("Display", "RenderToMain"): ("Render to main window", "false", ()),
+    ("Settings", "AspectRatio"): ("Aspect ratio", "0", _ch((0, "Auto"), (1, "Force 16:9"), (2, "Force 4:3"), (3, "Stretch to window"))),
+    ("Settings", "InternalResolution"): ("Internal resolution", "1", _ch((1, "Native (640x528)"), (2, "2x (720p)"), (3, "3x (1080p)"), (4, "4x (1440p)"), (5, "5x"), (6, "6x (4K)"), (8, "8x (5K)"))),
+    ("Settings", "MSAA"): ("Anti-aliasing (MSAA)", "1", _ch((1, "Off"), (2, "2x"), (4, "4x"), (8, "8x"))),
+    ("Settings", "SSAA"): ("Supersampling (SSAA)", "false", ()),
+    ("Settings", "wideScreenHack"): ("Widescreen hack", "false", ()),
+    ("Settings", "VSync"): ("VSync", "false", ()),
+    ("Settings", "ShaderCompilationMode"): ("Shader compilation", "0", _ch((0, "Synchronous"), (1, "Synchronous (ubershaders)"), (2, "Exclusive ubershaders"), (3, "Asynchronous (skip drawing)"))),
+    ("Settings", "WaitForShadersBeforeStarting"): ("Compile shaders before starting", "false", ()),
+    ("Settings", "ShowFPS"): ("Show FPS", "false", ()),
+    ("Settings", "HiresTextures"): ("Load custom textures", "false", ()),
+    ("Settings", "CacheHiresTextures"): ("Prefetch custom textures", "false", ()),
+    ("Settings", "DumpTextures"): ("Dump textures", "false", ()),
+    ("Settings", "EnablePixelLighting"): ("Per-pixel lighting", "false", ()),
+    ("Settings", "ForceTextureFiltering"): ("Texture filtering", "0", _ch((0, "Default"), (1, "Force nearest"), (2, "Force linear"))),
+    ("Enhancements", "MaxAnisotropy"): ("Anisotropic filtering", "0", _ch((0, "1x"), (1, "2x"), (2, "4x"), (3, "8x"), (4, "16x"))),
+    ("Enhancements", "ForceTrueColor"): ("Force 24-bit color", "true", ()),
+    ("Enhancements", "ArbitraryMipmapDetection"): ("Arbitrary mipmap detection", "true", ()),
+    ("Enhancements", "PostProcessingShader"): ("Post-processing shader", "", ()),
+    ("Hacks", "EFBAccessEnable"): ("Enable CPU access to EFB", "true", ()),
+    ("Hacks", "BBoxEnable"): ("Bounding box emulation", "false", ()),
+    ("Hacks", "EFBToTextureEnable"): ("Store EFB copies to texture only", "true", ()),
+    ("Hacks", "XFBToTextureEnable"): ("Store XFB copies to texture only", "true", ()),
+    ("Hacks", "ImmediateXFBEnable"): ("Immediately present XFB", "false", ()),
+    ("Hacks", "SkipDuplicateXFBs"): ("Skip presenting duplicate frames", "true", ()),
+}
+
+
 def dolphin_schema() -> list[Opt]:
     p = SCHEMA_DIR / "dolphin.json"
     if not p.is_file():
         return []
-    return [Opt(r["section"], r["key"], r["kind"], r["default"], "", (), r["file"])
-            for r in json.loads(p.read_text(encoding="utf-8"))]
+    out = []
+    for r in json.loads(p.read_text(encoding="utf-8")):
+        nice = DOLPHIN_NICE.get((r["section"], r["key"]))
+        dflt = "" if "::" in r["default"] else r["default"]
+        if nice:
+            label, dflt, ch = nice
+            out.append(Opt(r["section"], r["key"], "choice" if ch else ("bool" if dflt in ("true", "false") else r["kind"]),
+                           dflt, label, ch, r["file"]))
+        else:
+            out.append(Opt(r["section"], r["key"], r["kind"], dflt, "", (), r["file"]))
+    return out
 
 
 def schema_for(emu_id: str) -> list[Opt]:
@@ -153,9 +208,31 @@ def files_for(emu_id: str, data_dir: Path) -> list[tuple[str, Path, str, bool]]:
     """[(relative-id, absolute path, backend, qt)]"""
     if emu_id == "dolphin":
         return [(f, data_dir / f, "ini", False)
-                for f in ("Config/Dolphin.ini", "Config/GFX.ini", "Config/WiimoteNew.ini", "Config/FreeLookNew.ini")]
+                for f in ("Config/Dolphin.ini", "Config/GFX.ini", "Config/WiimoteNew.ini", "Config/FreeLookNew.ini",
+                   "Config/GCPadNew.ini", "Config/Hotkeys.ini")]
     rel, be, qt = FILES.get(emu_id, ("", "ini", False))
     return [(rel, data_dir / rel, be, qt)] if rel else []
+
+
+def is_input(rel: str, section: str, key: str) -> bool:
+    if any(x in rel for x in ("GCPad", "WiimoteNew", "Hotkeys")):
+        return True
+    low = f"{section} {key}".lower()
+    return (section.lower().startswith(("controls", "keyboard", "joystick", "input"))
+            or ".keyboard" in low or ".joystick" in low or key.lower().startswith(("button_", "hotkey_", "key_", "input_", "player_", "motion_", "touch_")))
+
+
+NATIVE_HINT = {
+    "dolphin": "Dolphin: abre la ventana nativa y usa el botón «Controladores» (GameCube / Wii Remote). Los perfiles se guardan en Config/GCPadNew.ini y WiimoteNew.ini, que puedes editar aquí.",
+    "cemu": "Cemu: Opciones → Configuración de entrada (soporta XInput, DirectInput, SDL y Wiimote).",
+    "eden": "Eden: Emulación → Configurar… → Controles (perfiles, mandos, giroscopio, teclado).",
+    "yuzu": "Yuzu: Emulación → Configurar… → Controles.",
+    "azahar": "Azahar: Emulación → Configurar… → Controles (también hotkeys y cámara).",
+    "melonds": "melonDS: Config → Ajustes de entrada y hotkeys.",
+    "snes9x": "Snes9x: Opciones → Configuración → pestaña Controles.",
+    "project64": "Project64: Opciones → Configurar plugin de entrada (plugin de controles).",
+    "nes": "NES: teclado (SDL). Se guarda en nes-controls.ini junto al ejecutable.",
+}
 
 
 def _sep(emu_id: str) -> str:

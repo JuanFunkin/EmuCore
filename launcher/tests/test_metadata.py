@@ -121,7 +121,7 @@ def test_png_encoder_roundtrip():
 
 
 def test_extensions_skip_junk():
-    assert system_for_extension(".nca") is None and system_for_extension(".rpx") is None
+    assert system_for_extension(".nca") is None
 
 
 def test_pretty_name():
@@ -170,3 +170,15 @@ def test_addons_and_recursive_scan(tmp_path, monkeypatch):
     assert "external_content_dirs\\1\\path" in (tmp_path / "emu/config/qt-config.ini").read_text()
     assert len(library.scan([str(tmp_path / "d")], True)) == 2
     assert len(library.scan([str(tmp_path / "d")], False)) == 1
+
+
+def test_wiiu_loadiine_folder(tmp_path):
+    from emucore import library
+    g = tmp_path / "Mario Kart 8 [AMKE01]"
+    (g / "code").mkdir(parents=True); (g / "meta").mkdir()
+    (g / "code" / "Turbo.rpx").write_bytes(b"x")
+    (g / "meta" / "meta.xml").write_text("<menu><title_id>000500001010EC00</title_id><longname_en>Mario Kart 8</longname_en></menu>")
+    games = library.scan([str(tmp_path)])
+    assert len(games) == 1 and games[0].system_id == "wiiu"
+    m = metadata.read_meta(games[0].path, "wiiu")
+    assert m.title == "Mario Kart 8" and m.game_id == "000500001010EC00"

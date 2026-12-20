@@ -45,6 +45,12 @@ def scan(dirs: list[str], recursive: bool = True) -> list[Game]:
             s = system_for_extension(p.suffix)
             if s is None:
                 continue
+            if p.suffix.lower() == ".rpx":
+                # Wii U extraído (loadiine): <juego>/code/*.rpx + meta/meta.xml
+                if p.parent.name.lower() != "code" or any(g.path.parent == p.parent for g in games.values()):
+                    continue
+                games[p] = Game(p, s.id, pretty_name(p.parent.parent.name))
+                continue
             games[p] = Game(p, s.id, pretty_name(p.stem))
     return sorted(games.values(), key=lambda g: (SYSTEMS[g.system_id].name, g.title.lower()))
 
@@ -52,6 +58,8 @@ def scan(dirs: list[str], recursive: bool = True) -> list[Game]:
 def game_for_file(path: str | Path) -> Game | None:
     p = Path(path)
     s = system_for_extension(p.suffix)
+    if s and p.suffix.lower() == ".rpx" and p.parent.name.lower() == "code":
+        return Game(p, s.id, pretty_name(p.parent.parent.name))
     return Game(p, s.id, pretty_name(p.stem)) if s else None
 
 

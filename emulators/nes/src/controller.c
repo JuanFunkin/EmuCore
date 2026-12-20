@@ -1,4 +1,6 @@
 #include "controller.h"
+#include <stdio.h>
+#include <string.h>
 #include "gamepad.h"
 #ifdef __ANDROID__
 #include "touchpad.h"
@@ -20,40 +22,57 @@ uint8_t read_joypad(struct JoyPad* joyPad){
 }
 
 
+/* Keyboard bindings. Defaults can be overridden with "nes-controls.ini" next to the
+ * executable, one "Name=Key" per line, e.g.  A=J  /  Start=Return  /  Select=Right Shift.
+ * Key names are SDL key names (SDL_GetKeyFromName). Names: A B Start Select Up Down Left
+ * Right TurboA TurboB. */
+static const struct { const char* name; uint16_t pad; SDL_Keycode def; } key_table[] = {
+    {"Right", RIGHT, SDLK_RIGHT}, {"Left", LEFT, SDLK_LEFT}, {"Down", DOWN, SDLK_DOWN},
+    {"Up", UP, SDLK_UP}, {"Start", START, SDLK_RETURN}, {"Select", SELECT, SDLK_RSHIFT},
+    {"A", BUTTON_A, SDLK_J}, {"B", BUTTON_B, SDLK_K}, {"TurboB", TURBO_B, SDLK_L},
+    {"TurboA", TURBO_A, SDLK_H},
+};
+#define KEY_COUNT (sizeof(key_table) / sizeof(key_table[0]))
+static SDL_Keycode key_map[KEY_COUNT];
+static int key_map_ready = 0;
+
+static void load_key_map(void) {
+    for (size_t i = 0; i < KEY_COUNT; i++) key_map[i] = key_table[i].def;
+    key_map_ready = 1;
+#ifndef __ANDROID__
+    const char* base = SDL_GetBasePath();
+    if (!base) return;
+    char path[1024];
+    SDL_snprintf(path, sizeof(path), "%snes-controls.ini", base);
+    FILE* f = fopen(path, "r");
+    if (!f) return;
+    char line[256];
+    while (fgets(line, sizeof(line), f)) {
+        char* eq = strchr(line, '=');
+        if (!eq || line[0] == '#' || line[0] == ';') continue;
+        *eq = 0;
+        char* val = eq + 1;
+        size_t n = strlen(val);
+        while (n && (val[n - 1] == '\n' || val[n - 1] == '\r' || val[n - 1] == ' ')) val[--n] = 0;
+        while (*val == ' ') val++;
+        char* name = line;
+        while (*name == ' ') name++;
+        size_t m = strlen(name);
+        while (m && name[m - 1] == ' ') name[--m] = 0;
+        SDL_Keycode k = SDL_GetKeyFromName(val);
+        if (k == SDLK_UNKNOWN) continue;
+        for (size_t i = 0; i < KEY_COUNT; i++)
+            if (SDL_strcasecmp(name, key_table[i].name) == 0) key_map[i] = k;
+    }
+    fclose(f);
+#endif
+}
+
 void keyboard_mapper(struct JoyPad* joyPad, SDL_Event* event){
     uint16_t key = 0;
-    switch (event->key.key) {
-        case SDLK_RIGHT:
-            key = RIGHT;
-            break;
-        case SDLK_LEFT:
-            key = LEFT;
-            break;
-        case SDLK_DOWN:
-            key = DOWN;
-            break;
-        case SDLK_UP:
-            key = UP;
-            break;
-        case SDLK_RETURN:
-            key = START;
-            break;
-        case SDLK_RSHIFT:
-            key = SELECT;
-            break;
-        case SDLK_J:
-            key = BUTTON_A;
-            break;
-        case SDLK_K:
-            key = BUTTON_B;
-            break;
-        case SDLK_L:
-            key = TURBO_B;
-            break;
-        case SDLK_H:
-            key = TURBO_A;
-            break;
-
+    if (!key_map_ready) load_key_map();
+    for (size_t i = 0; i < KEY_COUNT; i++) {
+        if (event->key.key == key_map[i]) { key = key_table[i].pad; break; }
     }
     if(event->type == SDL_EVENT_KEY_UP) {
         joyPad->status &= ~key;

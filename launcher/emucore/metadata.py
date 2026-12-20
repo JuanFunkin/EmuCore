@@ -166,7 +166,24 @@ def read_3ds(path: Path) -> Meta:
 
 
 # --------------------------------------------------------------------------- Wii U
+def _wiiu_meta_xml(path: Path) -> Meta:
+    xml = path.parent.parent / "meta" / "meta.xml"
+    if not xml.is_file():
+        return Meta()
+    txt = xml.read_text(encoding="utf-8", errors="replace")
+
+    def tag(name):
+        m = re.search(rf"<{name}[^>]*>(.*?)</{name}>", txt, re.S)
+        return m.group(1).strip() if m else ""
+    title = (tag("longname_en") or tag("shortname_en")).replace("\n", " ").strip()
+    tid = tag("title_id").lower().removeprefix("0x")
+    icon = path.parent.parent / "meta" / "iconTex.tga"
+    return Meta(title=title or None, game_id=tid.upper() or None, extra={"title_id": tid.upper()})
+
+
 def read_wiiu(path: Path) -> Meta:
+    if path.suffix.lower() == ".rpx":
+        return _wiiu_meta_xml(path)
     if path.suffix.lower() == ".wud":
         h = _read(path, 0, 0x10)
         m = re.match(rb"WUP-[A-Z]-([A-Z0-9]{4})", h)

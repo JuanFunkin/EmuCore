@@ -142,3 +142,24 @@ def test_settings_roundtrip(tmp_path):
     rows = sdb.load("eden", tmp_path)
     assert any(o.key == "backend" and v == "0" for _f, o, v in rows)
     assert len(sdb.dolphin_schema()) > 200
+
+
+def test_controls_roundtrip(tmp_path):
+    from emucore import controls as c
+    v = c.load("eden", tmp_path); v["a"] = 88; v["lstick_axis.up"] = 87
+    c.save("eden", tmp_path, v)
+    r = c.load("eden", tmp_path)
+    assert r["a"] == 88 and r["lstick_axis.up"] == 87 and r["lstick_axis.down"] == 83
+    v = c.load("azahar", tmp_path); v["b"] = 66; c.save("azahar", tmp_path, v)
+    assert c.load("azahar", tmp_path)["b"] == 66
+
+
+def test_controls_all_emulators(tmp_path):
+    pytest = __import__("pytest")
+    pytest.importorskip("PySide6")
+    from emucore import controls as c
+    for emu, key, val in [("cemu", "1", 0x58), ("melonds", "A", 0x58), ("snes9x", "A", 0x58),
+                          ("project64", "ButtonA", 0x58), ("dolphin", "GC:Buttons/A", "X"), ("nes", "A", 0x58)]:
+        d = tmp_path / emu
+        v = c.load(emu, d); v[key] = val; c.save(emu, d, v)
+        assert c.load(emu, d)[key] == val
