@@ -7,11 +7,11 @@ from PySide6.QtCore import QSize, Qt, QThread, QUrl, Signal
 from PySide6.QtGui import QColor, QDesktopServices, QFont, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QAbstractItemView, QCheckBox, QComboBox, QDialog, QFileDialog, QFormLayout, QHBoxLayout,
-    QLabel, QLineEdit, QListWidget, QListWidgetItem, QMainWindow, QMessageBox, QPushButton,
+    QLabel, QLineEdit, QListWidget, QListWidgetItem, QMainWindow, QMenu, QMessageBox, QPushButton,
     QTabWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
-from . import cemu_packs, mods, settingsdb
+from . import addons, cemu_packs, mods, settingsdb
 from .catalog import EMULATORS, SYSTEMS
 from .config import Config, app_root
 from .i18n import LANGUAGES, tr
@@ -362,6 +362,48 @@ class EmulatorPage(QWidget):
             self.cfg.set(self.emu_id, key, v)
 
 
+class AddonsDialog(QDialog):
+    """Properties of a Switch game: enable/disable its updates and DLC."""
+
+    def __init__(self, base_id: str, title: str, parent=None):
+        super().__init__(parent)
+        self.base_id = base_id
+        self.setWindowTitle(tr("Propiedades — {title}", title=title))
+        self.resize(560, 380)
+        lay = QVBoxLayout(self)
+        lay.addWidget(QLabel(f"{title}  [{base_id}]"))
+        self.list = QListWidget()
+        for e in addons.entries(base_id):
+            kind = tr("Update") if e["kind"] == "update" else tr("DLC")
+            it = QListWidgetItem(f"[{kind}] {e['name']}  ({e['tid']})")
+            it.setFlags(it.flags() | Qt.ItemIsUserCheckable)
+            it.setCheckState(Qt.Checked if e.get("enabled", True) else Qt.Unchecked)
+            it.setData(Qt.UserRole, e)
+            it.setToolTip(e["path"])
+            self.list.addItem(it)
+        lay.addWidget(self.list, 1)
+        row = QHBoxLayout()
+        rm = QPushButton(tr("Quitar de la lista"))
+        rm.clicked.connect(lambda: [self.list.takeItem(self.list.row(i)) for i in self.list.selectedItems()])
+        ok = QPushButton(tr("Guardar"))
+        ok.setObjectName("primary")
+        ok.clicked.connect(self.accept)
+        row.addWidget(rm)
+        row.addStretch(1)
+        row.addWidget(ok)
+        lay.addLayout(row)
+
+    def accept(self):
+        out = []
+        for i in range(self.list.count()):
+            it = self.list.item(i)
+            e = dict(it.data(Qt.UserRole))
+            e["enabled"] = it.checkState() == Qt.Checked
+            out.append(e)
+        addons.set_entries(self.base_id, out)
+        super().accept()
+
+
 class SettingsDialog(QDialog):
     def __init__(self, cfg: Config, parent=None):
         super().__init__(parent)
@@ -417,6 +459,9 @@ class SettingsDialog(QDialog):
         row.addWidget(rem)
         row.addStretch(1)
         lay.addLayout(row)
+        self.recursive = QCheckBox(tr("Buscar también dentro de las subcarpetas"))
+        self.recursive.setChecked(self.cfg.scan_subfolders)
+        lay.addWidget(self.recursive)
         form = QFormLayout()
         self.lang = QComboBox()
         for code, name in LANGUAGES.items():
@@ -442,6 +487,7 @@ class SettingsDialog(QDialog):
 
     def accept(self):
         self.cfg.data["rom_dirs"] = [self.dirs.item(i).text() for i in range(self.dirs.count())]
+        self.cfg.data["scan_subfolders"] = self.recursive.isChecked()
         self.cfg.data["language"] = self.lang.currentData()
         for sid, cb in self.sys_boxes.items():
             self.cfg.set_emulator_for(sid, cb.currentData())
@@ -559,6 +605,8 @@ class MainWindow(QMainWindow):
             bar.addWidget(w, 1 if w is self.search else 0)
         main.addLayout(bar)
         self.grid = QListWidget()
+        self.grid.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.grid.customContextMenuRequested.connect(self.game_menu)
         self.grid.setViewMode(QListWidget.IconMode)
         self.grid.setIconSize(ICON)
         self.grid.setGridSize(QSize(ICON.width() + 30, ICON.height() + 64))
@@ -583,7 +631,7 @@ class MainWindow(QMainWindow):
         if getattr(self, "worker", None) and self.worker.isRunning():
             self.worker.stop()
             self.worker.wait(3000)
-        self.games = scan(self.cfg.rom_dirs)
+        self.games = scan(self.cfg.rom_dirs, self.cfg.scan_subfolders)
         self.refresh()
         if self.games:
             self.worker = EnrichWorker(self.games)
@@ -643,9 +691,47 @@ class MainWindow(QMainWindow):
         if it is not None:
             self.start(it.data(Qt.UserRole))
 
+    def game_menu(self, pos):
+        it = self.grid.itemAt(pos)
+        if it is None:
+            return
+        g: Game = it.data(Qt.UserRole)
+        from .catalog import SYSTEMS as _S  # noqa: F401
+        m = QMenu(self)
+        m.addAction(tr("Jugar"), lambda: self.start(g))
+        if g.system_id == "switch" and g.game_id:
+            from .metadata import switch_base_id
+            base = switch_base_id(g.game_id)[0]
+            m.addSeparator()
+            m.addAction(tr("Agregar update o DLC…"), lambda: self.add_addons(g, base))
+            m.addAction(tr("Propiedades (updates y DLC)…"), lambda: AddonsDialog(base, g.title, self).exec())
+        m.exec(self.grid.viewport().mapToGlobal(pos))
+
+    def add_addons(self, g: Game, base: str):
+        box = QMessageBox(self)
+        box.setWindowTitle("EmuCore")
+        box.setText(tr("¿Qué quieres agregar a {title}?", title=g.title))
+        f = box.addButton(tr("Archivo…"), QMessageBox.AcceptRole)
+        d = box.addButton(tr("Carpeta…"), QMessageBox.AcceptRole)
+        box.addButton(tr("Cancelar"), QMessageBox.RejectRole)
+        box.exec()
+        if box.clickedButton() is f:
+            p, _ = QFileDialog.getOpenFileName(self, tr("Update o DLC"), "", "Switch (*.nsp *.xci)")
+        elif box.clickedButton() is d:
+            p = QFileDialog.getExistingDirectory(self, tr("Carpeta con updates/DLC"))
+        else:
+            return
+        if not p:
+            return
+        n, skipped = addons.add(base, Path(p))
+        msg = tr("Agregados: {n}", n=n)
+        if skipped:
+            msg += "\n" + tr("No corresponden a este juego o no se pudieron leer:") + "\n" + "\n".join(skipped[:15])
+        QMessageBox.information(self, "EmuCore", msg)
+
     def start(self, g: Game):
         try:
-            self.procs.append(launch(self.cfg, self.cfg.emulator_for(g.system_id), g.path))
+            self.procs.append(launch(self.cfg, self.cfg.emulator_for(g.system_id), g.path, g.game_id))
             self.status.setText(tr("Iniciando {title}…", title=g.title))
         except LaunchError as e:
             QMessageBox.warning(self, "EmuCore", str(e))

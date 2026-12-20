@@ -33,13 +33,13 @@ def pretty_name(stem: str) -> str:
     return re.sub(r"\s+", " ", s).strip() or stem
 
 
-def scan(dirs: list[str]) -> list[Game]:
+def scan(dirs: list[str], recursive: bool = True) -> list[Game]:
     games: dict[Path, Game] = {}
     for d in dirs:
         root = Path(d)
         if not root.is_dir():
             continue
-        for p in root.rglob("*"):
+        for p in (root.rglob("*") if recursive else root.glob("*")):
             if p in games or not p.is_file() or p.name.startswith("."):
                 continue
             s = system_for_extension(p.suffix)

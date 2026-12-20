@@ -151,3 +151,22 @@ def test_enrich_switch_and_cover_cache(tmp_path, monkeypatch):
     assert g2.cover == g.cover and len(calls) == 1
     upd = w(tmp_path / "upd.nsp", pfs0({"01007ef00011e8000000000000000000.tik": b"x"}))
     assert en.enrich(library.game_for_file(upd)).title == "Zelda BotW (Update)"
+
+
+def test_addons_and_recursive_scan(tmp_path, monkeypatch):
+    monkeypatch.setenv("EMUCORE_HOME", str(tmp_path / "home"))
+    from emucore import addons, library
+    (tmp_path / "d" / "sub").mkdir(parents=True)
+    upd = w(tmp_path / "d" / "sub" / "u.nsp", pfs0({"h.cnmt.xml": b"<ContentMeta><Type>Patch</Type><Id>0x0100225000fee800</Id></ContentMeta>"}))
+    other = w(tmp_path / "d" / "o.nsp", pfs0({"h.cnmt.xml": b"<ContentMeta><Type>Patch</Type><Id>0x0100999000fee800</Id></ContentMeta>"}))
+    n, skipped = addons.add("0100225000FEE000", tmp_path / "d")
+    assert n == 1 and skipped == ["o.nsp"]
+    st = addons.stage("0100225000FEE000")
+    assert [p.name for p in st.iterdir()] == ["u.nsp"]
+    e = addons.entries("0100225000FEE000"); e[0]["enabled"] = False
+    addons.set_entries("0100225000FEE000", e)
+    assert list(addons.stage("0100225000FEE000").iterdir()) == []
+    addons.apply_to_emulator(tmp_path / "emu", st)
+    assert "external_content_dirs\\1\\path" in (tmp_path / "emu/config/qt-config.ini").read_text()
+    assert len(library.scan([str(tmp_path / "d")], True)) == 2
+    assert len(library.scan([str(tmp_path / "d")], False)) == 1

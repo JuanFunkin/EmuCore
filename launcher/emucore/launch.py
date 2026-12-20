@@ -14,7 +14,7 @@ class LaunchError(Exception):
     pass
 
 
-def build_command(cfg: Config, emu_id: str, rom: str | Path) -> list[str]:
+def build_command(cfg: Config, emu_id: str, rom: str | Path, game_id: str | None = None) -> list[str]:
     emu = EMULATORS[emu_id]
     exe = cfg.find_exe(emu_id)
     if exe is None:
@@ -39,12 +39,18 @@ def build_command(cfg: Config, emu_id: str, rom: str | Path) -> list[str]:
         elif s.key == "extra_args" and value:
             cmd += shlex.split(str(value))
 
+    if game_id and emu_id in ("eden", "yuzu"):
+        from . import addons
+        from .metadata import switch_base_id
+        base = switch_base_id(game_id)[0]
+        addons.apply_to_emulator(cfg.data_dir(emu_id), addons.stage(base))
+
     cmd += [a.format(rom=str(rom)) for a in emu.rom_args]
     return cmd
 
 
-def launch(cfg: Config, emu_id: str, rom: str | Path) -> subprocess.Popen:
-    cmd = build_command(cfg, emu_id, rom)
+def launch(cfg: Config, emu_id: str, rom: str | Path, game_id: str | None = None) -> subprocess.Popen:
+    cmd = build_command(cfg, emu_id, rom, game_id)
     try:
         return subprocess.Popen(cmd, cwd=str(Path(cmd[0]).parent))
     except OSError as e:

@@ -30,6 +30,7 @@ class Config:
         self.path = path or data_root() / "config.json"
         self.data: dict = {
             "rom_dirs": [],
+            "scan_subfolders": True,
             "emulator_paths": {},
             "system_emulator": {},
             "emulators": {},
@@ -54,6 +55,10 @@ class Config:
         return self.data.get("language") if self.data.get("language") in ("auto", "es", "en") else "auto"
 
     # --- ROMs ---
+    @property
+    def scan_subfolders(self) -> bool:
+        return bool(self.data.get("scan_subfolders", True))
+
     @property
     def rom_dirs(self) -> list[str]:
         return self.data["rom_dirs"]
